@@ -8,7 +8,7 @@ Newest first. Every entry lists: goal · branch · commit · changed files · ve
 
 **Goal:** WadiTech AI Operations Studio, release 1. Ashraf can run it, create the Future Makers campaign from an Arabic request, preview and download the designs and the reel, approve a specific version, and download the publishing pack.
 
-**Branch:** `claude/mvp` (from `main` @ `ea02fa2`) · **Commit:** `__COMMIT__`
+**Branch:** `claude/mvp` (from `main` @ `ea02fa2`) · **Commit:** `1022d0f`
 
 **Changed files**
 - `features/studio/*`: domain types, permissions, Arabic/English request parser, template writer + swappable LLM refine (`writer.ts`), private file store, versioning and approvals, service (all server-side checks), signed file links, publishing pack + ZIP writer, UI strings (AR/EN), UI pieces.
