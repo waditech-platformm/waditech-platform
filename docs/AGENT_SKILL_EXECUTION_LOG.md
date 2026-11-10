@@ -74,3 +74,15 @@ Factual record for the frontend redesign. No agent is listed as used unless it w
 - The owner supplied a new official logo (1536×1024, glowing wide version) and asked for it "as it is, without highlight". When asked, the owner chose: adopt the new image exactly as supplied, with no frame, shadow or rounding around it.
 - `logo-original.png` was replaced byte-for-byte; the only derived files are resized copies (960 and 480 wide) and square favicons padded with transparency (the supplied PNG is itself transparent, so on white it shows without the glow).
 - All placements updated: header, footer, homepage hero, credentials card, About, certificates and favicon. The previous square logo files were removed from use (they remain in git history).
+
+## Stage 7 — AI Operations Studio v1 (10 Nov 2026, branch `claude/mvp`)
+
+- **Inventory of what was actually available in this session:**
+  - Local tools: Node 26, Playwright Chromium, ffmpeg 9.0.2 and the built-in browser pane.
+  - Supabase and Vercel connectors: present, but not used, because a staging migration or deploy needs the owner's approval.
+  - Canva, Figma and the ManyMotions video editor: these need sign-in (OAuth), so they were not used.
+  - Clipwave/ManyMotions text-to-video: paid credits and not suited to consented real footage, so not used.
+  - Social-media writing skills: not invoked; the template writer encodes the brand voice directly.
+- **Roles:** all eight build roles (product/architect, UX & identity, data & storage, AI workflow, strategy & copy, design & video, integrations, QA & security) were run **sequentially by one agent (Claude Code)**. No subagents were used. Codex review is the next step (see `docs/agent-handoff.md`).
+- **Built and verified:** see CHANGELOG 0.6.0-dev and `docs/agent-handoff.md`.
+- **Not done in v1 (by design):** live Meta and LinkedIn connectors; the Supabase migration (proposed SQL is ready, awaiting approval); the LLM writer (wired, but off until approved).

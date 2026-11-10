@@ -20,7 +20,9 @@
     "test": "vitest run",
     "test:db": "vitest run tests/db",
     "test:e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "test:studio": "playwright test -c playwright.studio.config.ts",
+    "studio:render": "node scripts/studio/render-worker.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "^5.3.0",
