@@ -137,6 +137,12 @@ export default async function ItemPage({ params }: PageProps<"/[locale]/studio/c
                   <div><Label htmlFor="headline_en">{t.item.headline} (EN)</Label><Input id="headline_en" name="headline_en" dir="ltr" defaultValue={c.headline.en} /></div>
                   <div><Label htmlFor="body_ar">{t.item.copy} (AR)</Label><Textarea id="body_ar" name="body_ar" dir="rtl" rows={5} defaultValue={c.body.ar} /></div>
                   <div><Label htmlFor="body_en">{t.item.copy} (EN)</Label><Textarea id="body_en" name="body_en" dir="ltr" rows={5} defaultValue={c.body.en} /></div>
+                  {c.channels.map((ch) => (
+                    <div key={ch.channel} className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+                      <div><Label htmlFor={`cap_${ch.channel}_ar`}>{t.item.captions}: {ch.channel} (AR)</Label><Textarea id={`cap_${ch.channel}_ar`} name={`cap_${ch.channel}_ar`} dir="rtl" rows={4} defaultValue={ch.caption.ar} /></div>
+                      <div><Label htmlFor={`cap_${ch.channel}_en`}>{t.item.captions}: {ch.channel} (EN)</Label><Textarea id={`cap_${ch.channel}_en`} name={`cap_${ch.channel}_en`} dir="ltr" rows={4} defaultValue={ch.caption.en} /></div>
+                    </div>
+                  ))}
                   <div className="sm:col-span-2"><Label htmlFor="note">{t.item.note}</Label><Input id="note" name="note" /></div>
                 </div>
                 <div className="mt-4"><SubmitButton variant="secondary">{t.item.save}</SubmitButton></div>

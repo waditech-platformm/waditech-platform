@@ -27,7 +27,8 @@ async function run(fd: FormData, fn: (user: NonNullable<Awaited<ReturnType<typeo
   }
 }
 
-const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+// textareas submit CRLF; normalise so unchanged text compares equal
+const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").replace(/\r\n?/g, "\n").trim();
 
 export async function createCampaignAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const locale = formLocale(fd);

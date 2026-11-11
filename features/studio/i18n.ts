@@ -70,7 +70,7 @@ const en = {
     version_changed: "A newer version exists. Reload and review it before approving.", not_in_review: "Submit the item for review first.",
     cannot_approve_own_version: "You edited this version; another person must approve it.", spend_not_allowed: "Only the owner or an admin can approve ad spend.",
     over_spend_cap: "The amount is above the approved spend cap.", not_approved: "Only an approved, unchanged version can be scheduled.",
-    request_too_short: "Please describe the request in a sentence or two.", already_published: "Published items cannot be edited.", generic: "Something went wrong.",
+    request_too_short: "Please describe the request in a sentence or two.", already_published: "Published items cannot be edited.", no_changes: "Nothing changed, so no new version was created.", generic: "Something went wrong.",
   },
   done: { created: "Campaign created.", saved: "Saved as a new version.", submitted: "Submitted for review.", approved: "Approved.", changes: "Changes requested.", commented: "Comment added.", scheduled: "Scheduled for manual publishing.", render: "Render started.", caps: "Caps saved.", consent: "Consent updated." },
 };
@@ -148,7 +148,7 @@ const ar: StudioDict = {
     version_changed: "توجد نسخة أحدث. أعد التحميل وراجعها قبل الاعتماد.", not_in_review: "أرسل المادة للمراجعة أولًا.",
     cannot_approve_own_version: "أنت من عدّل هذه النسخة؛ يجب أن يعتمدها شخص آخر.", spend_not_allowed: "يعتمد الإنفاق الإعلاني المالك أو الإدارة فقط.",
     over_spend_cap: "المبلغ أعلى من سقف الإنفاق المعتمد.", not_approved: "لا تُجدول إلا نسخة معتمدة لم تتغير.",
-    request_too_short: "اكتب الطلب في جملة أو جملتين.", already_published: "لا يمكن تعديل مادة منشورة.", generic: "حدث خطأ ما.",
+    request_too_short: "اكتب الطلب في جملة أو جملتين.", already_published: "لا يمكن تعديل مادة منشورة.", no_changes: "لم يتغير شيء، لذلك لم تُنشأ نسخة جديدة.", generic: "حدث خطأ ما.",
   },
   done: { created: "تم إنشاء الحملة.", saved: "حُفظت كنسخة جديدة.", submitted: "أُرسلت للمراجعة.", approved: "تم الاعتماد.", changes: "طُلبت تعديلات.", commented: "أُضيف التعليق.", scheduled: "جُدولت للنشر اليدوي.", render: "بدأ التصدير.", caps: "حُفظت الأسقف.", consent: "حُدّثت الموافقة." },
 };

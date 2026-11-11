@@ -166,6 +166,32 @@ describe("studio: workflow (service, file store in a temp dir)", () => {
     expect(db.audit.some((a) => a.action === "review.approved")).toBe(true);
   });
 
+  it("caption edits: untouched captions follow the body, edited ones stay, no-op edits are refused", async () => {
+    const svc = await import("@/features/studio/service");
+    const { read } = await import("@/features/studio/store");
+    const { id } = await svc.createCampaignFromRequest(owner, "حملة أسبوع لبرنامج Future Makers: منشور واحد على انستغرام وفيسبوك");
+    let db = await read();
+    const d = db.deliverables.find((x) => x.campaignId === id && x.kind === "post")!;
+    const v = d.versions[0]!.content;
+    const caps = Object.fromEntries(v.channels.map((c) => [c.channel, c.caption]));
+    await expect(svc.editContent(editor, d.id, { headline: v.headline, body: v.body, captions: caps }, "")).rejects.toThrow(/no_changes/);
+    const fb = { ar: "كابشن فيسبوك مخصص", en: "Custom Facebook caption" };
+    await svc.editContent(editor, d.id, { headline: v.headline, body: { ar: "نص جديد", en: "New body" }, captions: { ...caps, facebook: fb } }, "");
+    db = await read();
+    const c2 = svc.currentVersion(db.deliverables.find((x) => x.id === d.id)!).content;
+    expect(c2.channels.find((c) => c.channel === "facebook")!.caption).toEqual(fb);
+    expect(c2.channels.find((c) => c.channel === "instagram")!.caption.ar).toContain("نص جديد");
+  });
+
+  it("a render job whose worker died is marked failed after the timeout", async () => {
+    const { mutate, read, JOB_TIMEOUT_MS } = await import("@/features/studio/store");
+    await mutate((db) => {
+      db.jobs.unshift({ id: "job_dead", deliverableId: db.deliverables[0]!.id, versionId: "x", kind: "design", status: "queued", createdAt: new Date(Date.now() - JOB_TIMEOUT_MS - 1000).toISOString(), finishedAt: null, error: null, outputs: [] });
+    });
+    const db = await read();
+    expect(db.jobs.find((j) => j.id === "job_dead")!.status).toBe("failed");
+  });
+
   it("student media without consent is never used for rendering", async () => {
     const { externallyUsable } = await import("@/features/studio/service");
     const base = { id: "a", brandId: "b", kind: "video" as const, title: "", path: "x", mime: "video/mp4", bytes: 0, source: "", rights: "", createdAt: "", createdBy: "" };

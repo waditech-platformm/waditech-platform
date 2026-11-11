@@ -70,7 +70,7 @@ export default async function Library({ params }: PageProps<"/[locale]/studio/li
               <li key={a.id} className="flex gap-3 rounded-xl p-3 ring-1 ring-line">
                 {a.mime.startsWith("image/") ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={signedFileUrl(a.id)} alt="" className="size-16 shrink-0 rounded-lg bg-surface object-contain" />
+                  <img src={signedFileUrl(a.id)} alt="" loading="lazy" decoding="async" className="size-16 shrink-0 rounded-lg bg-surface object-contain" />
                 ) : <div className="grid size-16 shrink-0 place-items-center rounded-lg bg-surface text-xs font-bold text-muted">{a.kind}</div>}
                 <div className="min-w-0 text-xs">
                   <p className="truncate text-sm font-semibold text-navy-900">{a.title}</p>

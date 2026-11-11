@@ -4,6 +4,41 @@ Newest first. Every entry lists: goal · branch · commit · changed files · ve
 
 ---
 
+## 2026-11-11 — Studio v1.0.1: self-review fixes + media import (Claude Code)
+
+**Goal:** close the gaps found while self-reviewing v1, before the Codex review. **Branch:** `claude/mvp` · **Commit:** see `git log` (the commit after `833ca2a`).
+
+**Changes**
+- `features/studio/store.ts`: a render job with no result after 10 minutes is marked `failed`. Previously a crashed worker blocked the item forever, because renders are idempotent per item.
+- `features/studio/service.ts` and `actions.ts`, plus the item page: captions are now editable per channel.
+  - Untouched captions follow body edits; only captions that actually changed override.
+  - A save with no changes is refused (`no_changes`), so it no longer creates a new version and revokes the approval.
+  - Textarea CRLF is normalised.
+- `app/[locale]/admin/layout.tsx`: a Studio link in the admin menu.
+- Library thumbnails are lazy-loaded, since the library now holds about 190 assets.
+- 2 new unit tests: the caption rules and the stuck-job timeout.
+
+**Data (local, git-ignored)**
+- Imported the two remaining WhatsApp exports of 3 Nov (100 + 61 files) with `scripts/studio/import-media.mjs`.
+- 172 assets are now `consent = pending` and blocked from any external use until the owner grants consent.
+- PowerShell `Expand-Archive` silently skipped 79 of the 100 entries (WhatsApp file names contain a narrow no-break space). Entries were extracted one by one with .NET and cleaned-up names.
+
+**Verification**
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | 0 errors |
+| `npx eslint` (Studio + admin layout + tests) | 0 problems |
+| `npx vitest run tests/unit` | 46/46 (12 Studio) |
+| `npm run build` | OK, no warnings |
+| `npx playwright test -c playwright.studio.config.ts` against `next start` with `STUDIO_DATA_DIR` set to a temp folder | 9/9 |
+| Browser: `/ar/studio/library` on the real local data | 172 pending items listed, no overflow |
+
+Not verified: the admin-menu Studio link in the browser. It needs a platform admin sign-in (staging Supabase); it was typechecked and built only.
+
+**Open decisions:** unchanged from v1 (below). **Next step:** Codex review of `claude/mvp` HEAD.
+
+---
+
 ## 2026-11-10 — Studio v1 (Claude Code → reviewer: Codex)
 
 **Goal:** WadiTech AI Operations Studio, release 1. Ashraf can run it, create the Future Makers campaign from an Arabic request, preview and download the designs and the reel, approve a specific version, and download the publishing pack.

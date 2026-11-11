@@ -33,13 +33,22 @@ async function save(db: StudioDB) {
   await fs.rename(tmp, dbFile());
 }
 
+export const JOB_TIMEOUT_MS = 10 * 60 * 1000;
+
 /** Merge results written by the background render worker (jobs/<id>.result.json). */
 function reconcile(db: StudioDB): boolean {
   let changed = false;
   for (const job of db.jobs) {
     if (job.status === "done" || job.status === "failed") continue;
     const f = path.join(jobsDir(), `${job.id}.result.json`);
-    if (!existsSync(f)) continue;
+    if (!existsSync(f)) {
+      // a worker that died without writing a result must not block the item forever
+      if (Date.now() - Date.parse(job.createdAt) > JOB_TIMEOUT_MS) {
+        Object.assign(job, { status: "failed", error: "render timed out (worker stopped); try again", finishedAt: new Date().toISOString() });
+        changed = true;
+      }
+      continue;
+    }
     const r = JSON.parse(readFileSync(f, "utf8")) as Pick<RenderJob, "status" | "error" | "outputs" | "finishedAt">;
     Object.assign(job, r);
     changed = true;

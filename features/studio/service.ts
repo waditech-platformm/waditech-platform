@@ -85,11 +85,18 @@ export async function editContent(user: StudioUser, deliverableId: string, patch
     const cur = currentVersion(d);
     const content: VersionContent = structuredClone(cur.content);
     if (patch.headline) content.headline = patch.headline;
+    // only captions the editor actually changed override; untouched ones follow the body edit
+    const edited = content.channels.filter((ch) => {
+      const p = patch.captions?.[ch.channel];
+      return p && (p.ar !== ch.caption.ar || p.en !== ch.caption.en);
+    }).map((ch) => ch.channel);
     if (patch.body) {
       for (const ch of content.channels) ch.caption = { ar: ch.caption.ar.replace(content.body.ar, patch.body.ar), en: ch.caption.en.replace(content.body.en, patch.body.en) };
       content.body = patch.body;
     }
-    for (const ch of content.channels) if (patch.captions?.[ch.channel]) ch.caption = patch.captions[ch.channel]!;
+    for (const ch of content.channels) if (edited.includes(ch.channel)) ch.caption = patch.captions![ch.channel]!;
+    const unchanged = JSON.stringify(content) === JSON.stringify(cur.content);
+    if (unchanged) throw new StudioError("no_changes");
     // text changed → rendered designs no longer match: keep none, status back to text draft
     const v = pushVersion(db, d, content, [], user.id, note || "edit");
     d.outputMode = "text_draft";
