@@ -11,7 +11,6 @@ import { HeroBackdrop, type BackdropSlide } from "@/components/hero-backdrop";
 import { LabReel, type ReelItem } from "@/components/lab-reel";
 import { publicReviews } from "@/features/community/queries";
 import { Star } from "lucide-react";
-import { DemoBadge } from "@/components/ui/primitives";
 import { CircuitField } from "@/components/circuit-field";
 import { BrandLogo } from "@/components/brand-logo";
 
@@ -109,7 +108,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <p className="wt-rise mt-5 max-w-xl text-lg leading-relaxed text-muted" style={{ "--i": 3 } as React.CSSProperties}>{h.heroBody}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href={p("/programs")} size="lg">{h.ctaExplore}{arrow}</ButtonLink>
-              <ButtonLink href={p("/register")} variant="secondary" size="lg">{d.nav.register}</ButtonLink>
+              <ButtonLink href={p("/login?mode=join")} variant="secondary" size="lg">{d.nav.register}</ButtonLink>
             </div>
             {facts.length > 0 && (
               <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-6">
@@ -292,7 +291,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                     <figcaption className="mt-6 border-t border-line pt-4 text-sm">
                       <span className="font-semibold text-navy-900">{t.author_first_name}</span> <span className="text-subtle">· {t.author_role === "parent" ? d.community.parent : d.community.student}</span>
                       <Link href={p(`/programs/${t.course_slug}`)} className="mt-1 block text-royal-600 hover:underline">{pick({ title_en: t.course_title_en, title_ar: t.course_title_ar }, "title", locale)}</Link>
-                      <DemoBadge show={t.is_test_data} label={d.common.demoBadge} />
+                      
                     </figcaption>
                   </figure>
                 </li>
@@ -331,7 +330,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <h2 className="mx-auto max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">{h.finalHeadline}</h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-white/75">{h.finalBody}</p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <ButtonLink href={p("/register")} variant="accent" size="lg">{d.nav.register}{arrow}</ButtonLink>
+              <ButtonLink href={p("/login?mode=join")} variant="accent" size="lg">{d.nav.register}{arrow}</ButtonLink>
               <ButtonLink href={p("/contact?topic=schools")} variant="onDark" size="lg">{h.partner}</ButtonLink>
               <ButtonLink href={p("/contact")} variant="onDark" size="lg">{h.getInTouch}</ButtonLink>
             </div>

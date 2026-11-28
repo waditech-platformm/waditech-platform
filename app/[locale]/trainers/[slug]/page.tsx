@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
-import { Container, DemoBadge } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
 import { CourseCard } from "@/components/cards";
 import { listCourses } from "@/features/catalog/queries";
 import { courseStats, getTrainer, trainerCourseIds } from "@/features/community/queries";
@@ -42,7 +42,7 @@ export default async function TrainerPage({ params }: PageProps<"/[locale]/train
           <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
             <TrainerAvatar name={name} photo={t.photo_url} size={112} />
             <div>
-              <DemoBadge show={t.is_test_data} label={d.common.demoBadge} />
+              
               <h1 className="mt-2 text-4xl font-bold tracking-tight text-navy-900 sm:text-5xl">{name}</h1>
               {pick(t, "headline", locale) && <p className="mt-2 text-lg text-muted">{pick(t, "headline", locale)}</p>}
             </div>

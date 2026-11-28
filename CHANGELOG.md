@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.6.0: Production cleanup, one account page, payment tickets (2026-11-28)
+
+- **No demo content on the public site:**
+  - The development banner, every "Demo data" label and the "not a real certificate" note are removed.
+  - All rows marked `is_test_data` are hidden from public pages, the header menus and the sitemap; their pages return 404, and test certificates no longer verify.
+  - Nothing is deleted. Admin pages still list test rows, labelled "Test data, not public".
+  - Controlled by `SHOW_TEST_DATA` (default `false`); the local stack and CI set it to `true` because the tests run on seeded data.
+  - Empty pages show honest states, for example "New programs are on the way" with a contact link.
+- **One account page:**
+  - `/login` has two tabs, "I have an account" and "I'm new here", following the WAI-ARIA tabs pattern with arrow-key support. The URL keeps `?mode=join`.
+  - `/register` redirects to `/login?mode=join`, so old links and emails still work.
+  - The header and footer have a single "Sign in or join" entry.
+- **Payment tickets instead of card checkout** (migration `20261128001200_payment_tickets.sql`, **applied to staging with owner approval**):
+  - A paid enrollment creates a ticket with the server-side price. The family pays by CliQ, bank transfer, e-wallet or cash at the academy, then sends the method and reference.
+  - Staff confirm in `/admin/payments` once the money has arrived. Confirming activates the enrollment and records the transaction. Rejecting requires a reason, sends it back to the family, and lets them resend.
+  - Families never mark anything paid; database functions enforce every rule. Notifications go to admins (new ticket) and families (confirmed or rejected), and are emailed once an email provider is set up.
+  - "Where families pay" (CliQ alias, IBAN, wallet and cash details) is edited in `/admin/payments`. A method appears on tickets only when it is switched on and its details are filled in.
+  - `PAYMENTS_PROVIDER` defaults to `manual`; `sandbox` and `hyperpay` remain available.
+- **Tests:** three new DB tests for tickets (rules, idempotent confirm, reject and resend, settings permissions). The e2e paid-course test is now the real ticket flow, and a new e2e test covers the tabbed account page.
+
 ## 0.5.0-dev: Header mega-menus, public partner schools (2026-11-07)
 
 - **Photo hero:**

@@ -69,7 +69,7 @@ function SchoolsPanel({ locale, dict, schools }: { locale: Locale; dict: Dict; s
         {schools.length > 0 ? (
           <>
             <p className="mt-1 text-xs text-subtle">{schools.length === 1 ? n.partnerSchools1 : n.partnerSchoolsN.replace("{n}", nf.format(schools.length))}</p>
-            <SchoolList schools={schools} locale={locale} filterLabel={n.filterSchools} emptyLabel={n.noSchoolMatch} demoLabel={dict.common.demoBadge} />
+            <SchoolList schools={schools} locale={locale} filterLabel={n.filterSchools} emptyLabel={n.noSchoolMatch} />
           </>
         ) : (
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{n.partnerSchoolsEmpty}</p>
@@ -119,8 +119,8 @@ export function SiteHeader({ locale, dict, viewer, unread, tracks = [], schools 
     </>
   ) : (
     <>
-      <ButtonLink href={p("/login")} variant="ghost" size="sm">{dict.nav.login}</ButtonLink>
-      <ButtonLink href={p("/register")} size="sm">{dict.nav.register}</ButtonLink>
+      {/* one entry point: the account page has "I have an account" and "I'm new here" tabs */}
+      <ButtonLink href={p("/login")} size="sm">{dict.nav.account}</ButtonLink>
     </>
   );
   return (

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { CalendarDays, MapPin, Users } from "lucide-react";
 import { isLocale, pick, formatDateTime, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
-import { Badge, Card, Container, DemoBadge } from "@/components/ui/primitives";
+import { Badge, Card, Container } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { Markdown } from "@/components/markdown";
@@ -37,7 +37,7 @@ export default async function EventPage({ params }: PageProps<"/[locale]/events/
         <Container className="grid grid-cols-1 items-center gap-10 py-12 [&>*]:min-w-0 lg:grid-cols-[1.2fr_1fr] lg:py-16">
           <div>
             <Link href={`/${locale}/events`} className="text-sm text-subtle hover:text-royal-600">← {d.events.title}</Link>
-            <div className="mt-4 flex gap-2"><Badge tone={e.status === "cancelled" ? "danger" : "cyan"}>{d.events.status[e.status as keyof typeof d.events.status]}</Badge><DemoBadge show={e.is_test_data} label={d.common.demoBadge} /></div>
+            <div className="mt-4 flex gap-2"><Badge tone={e.status === "cancelled" ? "danger" : "cyan"}>{d.events.status[e.status as keyof typeof d.events.status]}</Badge></div>
             <h1 className="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight text-navy-900 sm:text-5xl">{pick(e, "title", locale)}</h1>
             <dl className="mt-6 space-y-2 text-navy-900">
               <div className="flex items-center gap-2"><CalendarDays className="size-5 text-royal-600" aria-hidden /><dt className="sr-only">{d.events.when}</dt><dd>{formatDateTime(e.starts_at, locale)}{e.ends_at && ` – ${formatDateTime(e.ends_at, locale)}`}</dd></div>

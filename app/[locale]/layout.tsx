@@ -56,7 +56,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     unread = count ?? 0;
   }
   const [breaking, tracks, schools] = await Promise.all([breakingNews(), navTracks(), partnerSchools()]);
-  const showDemo = env().APP_ENV !== "production";
   const saved = (await cookies()).get("wt_theme")?.value;
   const theme = saved === "dark" || saved === "light" ? saved : undefined;
   return (
@@ -67,9 +66,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         {/* site-wide animated circuit layer: fixed behind every page, shows through the translucent sections */}
         <div aria-hidden className="no-print pointer-events-none fixed inset-0 -z-10"><CircuitField global density={0.55} cell={34} /></div>
         <I18nProvider dict={dict} locale={locale}>
-          {showDemo && (
-            <div className="no-print bg-warning-bg px-4 py-1.5 text-center text-xs font-semibold text-warning" role="note">{dict.common.demoBanner}</div>
-          )}
           {breaking && (
             <AnnouncementBar id={breaking.slug} href={`/${locale}/news/${breaking.slug}`} label={dict.home.breaking} title={locale === "ar" ? breaking.title_ar : breaking.title_en} dismissLabel={dict.home.dismiss} />
           )}

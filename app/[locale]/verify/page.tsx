@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { showTestData } from "@/lib/visibility";
 import Link from "next/link";
 import { BadgeCheck, ShieldX, SearchX } from "lucide-react";
 import { isLocale, formatDate, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
-import { Card, Container, DemoBadge, PageHeader } from "@/components/ui/primitives";
+import { Card, Container, PageHeader } from "@/components/ui/primitives";
 import { Input, Label } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +21,11 @@ export default async function Verify({ params, searchParams }: PageProps<"/[loca
   let limited = false;
   if (number) {
     if (!(await rateLimit(`verify:${await clientKey()}`, 30, 600))) limited = true;
-    else result = (await (await createClient()).rpc("verify_certificate", { p_number: number })).data;
+    else {
+      result = (await (await createClient()).rpc("verify_certificate", { p_number: number })).data;
+      // test certificates are not shown to the public as valid
+      if (result?.found && result.is_test_data && !showTestData()) result = { found: false };
+    }
   }
   return (
     <>
@@ -39,7 +44,7 @@ export default async function Verify({ params, searchParams }: PageProps<"/[loca
                   {result.status === "valid" ? <BadgeCheck className="size-6" aria-hidden /> : <ShieldX className="size-6" aria-hidden />}
                   {result.status === "valid" ? d.certificates.valid : d.certificates.revoked}
                 </p>
-                <DemoBadge show={result.is_test_data} label={d.common.demoBadge} />
+                
                 <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                   <div><dt className="text-subtle">{d.certificates.awardedTo}</dt><dd className="font-semibold">{result.student_name}</dd></div>
                   <div><dt className="text-subtle">{d.certificates.issuedFor}</dt><dd className="font-semibold">{locale === "ar" ? result.course_title_ar : result.course_title_en}</dd></div>

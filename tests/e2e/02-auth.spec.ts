@@ -89,3 +89,22 @@ test("repeated failed sign-ins are rate limited", async ({ page }) => {
   expect(rows[0].n).toBeGreaterThanOrEqual(8);
   await expect(page.locator("main, body").first()).toContainText(/too many|try again/i);
 });
+
+test("sign in and sign up share one page with two tabs", async ({ page }) => {
+  await page.goto("/en/login");
+  const tabs = page.getByRole("tablist", { name: "Your WadiTech account" });
+  await expect(tabs.getByRole("tab", { name: "I have an account" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('main input[name="password"]')).toHaveAttribute("autocomplete", "current-password");
+  await tabs.getByRole("tab", { name: "I'm new here" }).click();
+  await expect(page).toHaveURL(/mode=join/);
+  await expect(page.locator('main input[name="full_name"]')).toBeVisible();
+  // keyboard: arrow keys move between the tabs
+  await page.keyboard.press("ArrowLeft");
+  await expect(tabs.getByRole("tab", { name: "I have an account" })).toHaveAttribute("aria-selected", "true");
+  // old links still work
+  await page.goto("/en/register");
+  await expect(page).toHaveURL(/\/en\/login\?mode=join/);
+  await expect(tabs.getByRole("tab", { name: "I'm new here" })).toHaveAttribute("aria-selected", "true");
+  // the header has a single account entry
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in or join" })).toHaveCount(1);
+});

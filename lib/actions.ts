@@ -40,6 +40,12 @@ const KNOWN: Record<string, { en: string; ar: string }> = {
   "student profile has no name": { en: "The student profile has no name yet.", ar: "لا يوجد اسم في ملف الطالب." },
   "team size must be between": { en: "Team size is outside the allowed range.", ar: "حجم الفريق خارج النطاق المسموح." },
   "only administrators can change pricing, capacity or publishing": { en: "Only administrators can change pricing, capacity or publishing.", ar: "يغيّر المدراء فقط السعر والسعة والنشر." },
+  "ticket not found": { en: "This payment ticket was not found.", ar: "لم يتم العثور على تذكرة الدفع هذه." },
+  "this ticket is already closed": { en: "This ticket is already closed.", ar: "هذه التذكرة مغلقة مسبقًا." },
+  "payment method not available": { en: "That payment method is not available right now.", ar: "طريقة الدفع هذه غير متاحة حاليًا." },
+  "enter the transfer reference": { en: "Enter the transfer reference from your bank or wallet.", ar: "أدخل رقم مرجع التحويل من البنك أو المحفظة." },
+  "give the family a reason": { en: "Write a reason for the family.", ar: "اكتب سببًا للعائلة." },
+  "nothing to reject": { en: "There is no submitted payment to reject.", ar: "لا توجد دفعة مُرسلة لرفضها." },
   duplicate: { en: "This already exists.", ar: "هذا موجود مسبقًا." },
 };
 

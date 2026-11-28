@@ -3,7 +3,7 @@ import { getDict } from "@/lib/i18n/dictionary";
 import { requireViewer } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { PortalShell } from "@/components/layout/portal-shell";
-import { Alert, Card, DemoBadge, ProgressBar, Stat, Table, Td } from "@/components/ui/primitives";
+import { Alert, Card, ProgressBar, Stat, Table, Td } from "@/components/ui/primitives";
 import { buttonClass } from "@/components/ui/button";
 
 type Overview = { students: { id: string; full_name: string; enrollments: number; avg_progress: number | null; attendance_rate: number | null; certificates: number }[]; trainers: { id: string; full_name: string }[]; enrollments: { course_title_en: string; course_title_ar: string; n: number }[] };
@@ -25,7 +25,7 @@ export default async function SchoolPortal({ params, searchParams }: PageProps<"
     <PortalShell title={locale === "ar" && org.name_ar ? org.name_ar : org.name} subtitle={d.school.title}
       nav={(orgs ?? []).map((x) => ({ href: `/${locale}/school?org=${x.id}`, label: locale === "ar" && x.name_ar ? x.name_ar : x.name }))}
       actions={<a href={`/api/school/report?org=${org.id}`} className={buttonClass("secondary", "sm")}>{d.school.report} (CSV)</a>}>
-      <DemoBadge show={org.is_test_data} label={d.common.demoBadge} />
+      
       <div className="mb-8 mt-3 grid gap-4 sm:grid-cols-3">
         <Stat label={d.school.students} value={o.students.length} />
         <Stat label={d.school.avgProgress} value={`${avg(o.students.map((s) => s.avg_progress))}%`} />

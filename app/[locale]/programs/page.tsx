@@ -60,7 +60,9 @@ export default async function Programs({ params, searchParams }: PageProps<"/[lo
           {active && <Link href={`/${locale}/programs`} className="font-semibold text-royal-600">{d.common.clearFilters}</Link>}
         </div>
         <div className="wt-stagger mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{courses.map((c) => <CourseCard key={c.id} c={c} locale={locale} d={d} stats={stats.get(c.id)} />)}</div>
-        {courses.length === 0 && <EmptyState title={d.programs.noResults} action={<Link href={`/${locale}/programs`} className="font-semibold text-royal-600">{d.common.clearFilters}</Link>} />}
+        {courses.length === 0 && (active
+          ? <EmptyState title={d.programs.noResults} action={<Link href={`/${locale}/programs`} className="font-semibold text-royal-600">{d.common.clearFilters}</Link>} />
+          : <EmptyState title={d.programs.comingSoonTitle} body={d.programs.comingSoonBody} action={<Link href={`/${locale}/contact?topic=enrollment`} className="font-semibold text-royal-600">{d.nav.contact}</Link>} />)}
       </Container>
     </>
   );

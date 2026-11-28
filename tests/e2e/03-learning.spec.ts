@@ -97,17 +97,43 @@ test("trainer marks the course completed, issues a certificate, and it verifies 
   await anon.close();
 });
 
-test("paid course: sandbox checkout activates the enrollment only after verified payment", async ({ page }) => {
+test("paid course: a payment ticket activates the enrollment only after staff confirm it", async ({ page, browser }) => {
+  // where families pay (admins fill this in /admin/payments)
+  await db("update payment_settings set cliq_enabled = true, cliq_alias = 'WADITECH', cliq_name = 'WadiTech Academy' where id");
   await login(page, email, password);
   await page.goto("/en/programs/python-for-young-coders");
   await page.getByRole("button", { name: "Enroll now" }).click();
   await page.waitForURL(/checkout/);
-  const [e] = await db<{ status: string }>("select e.status from enrollments e join courses c on c.id=e.course_id where c.slug='python-for-young-coders' and e.student_id=$1", [studentId]);
-  expect(e.status).not.toBe("active");
-  await page.getByRole("button", { name: "Pay securely" }).click();
-  await page.getByRole("button", { name: /simulate.*success/i }).click();
-  await expect.poll(async () => (await db("select e.status from enrollments e join courses c on c.id=e.course_id where c.slug='python-for-young-coders' and e.student_id=$1", [studentId]))[0]?.status, { timeout: 15_000 }).toBe("active");
-  const [o] = await db<{ status: string; total: string }>("select o.status, o.total::text from orders o join enrollments e on e.id=o.enrollment_id join courses c on c.id=e.course_id where c.slug='python-for-young-coders' and e.student_id=$1 order by o.created_at desc limit 1", [studentId]);
-  expect(o.status).toBe("paid");
-  expect(Number(o.total)).toBe(85);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Payment ticket");
+  await expect(page.locator("main")).toContainText("WADITECH");
+  const enrollment = () => db<{ status: string }>("select e.status from enrollments e join courses c on c.id=e.course_id where c.slug='python-for-young-coders' and e.student_id=$1", [studentId]);
+  expect((await enrollment())[0].status).not.toBe("active");
+
+  // the family says how they paid
+  await page.getByRole("radio", { name: "CliQ instant transfer" }).check();
+  await page.getByLabel("Transfer reference").fill("CLIQ-E2E-4410");
+  await page.getByRole("button", { name: "Send payment details" }).click();
+  await expect(page.locator("main")).toContainText("We received your payment details");
+  const [o] = await db<{ order_number: string; status: string; total: string }>("select o.order_number, o.status, o.total::text from orders o join enrollments e on e.id=o.enrollment_id join courses c on c.id=e.course_id where c.slug='python-for-young-coders' and e.student_id=$1 order by o.created_at desc limit 1", [studentId]);
+  expect(o.status).toBe("pending");
+  expect((await enrollment())[0].status).not.toBe("active"); // sending details is not payment
+
+  // staff confirm after checking the money arrived
+  const ctx = await browser.newContext();
+  const admin = await ctx.newPage();
+  admin.on("dialog", (dlg) => dlg.accept());
+  await login(admin, demo("admin"));
+  await admin.goto("/en/admin/payments");
+  const ticket = admin.locator("li").filter({ hasText: o.order_number });
+  await expect(ticket).toContainText("CLIQ-E2E-4410");
+  await ticket.getByRole("button", { name: "Money received, confirm" }).click();
+  await expect.poll(async () => (await enrollment())[0]?.status, { timeout: 15_000 }).toBe("active");
+  const [paid] = await db<{ status: string; total: string; provider: string }>("select status, total::text, provider from orders where order_number=$1", [o.order_number]);
+  expect(paid).toMatchObject({ status: "paid", provider: "manual" });
+  expect(Number(paid.total)).toBe(85);
+  await ctx.close();
+
+  // the family sees it confirmed
+  await page.reload();
+  await expect(page.locator("main")).toContainText("Payment confirmed");
 });

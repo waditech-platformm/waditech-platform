@@ -15,6 +15,12 @@ Search the code for `TODO(launch)` to find where each technical item is wired in
 | 7 | **Owner sign-off on the dark-mode logo** | `logo-dark-*.png` recolours only the tagline, so it stays readable on dark backgrounds. The original is unchanged, but the rule says the logo is used "as it is". | `public/media/brand/` |
 | 8 | **Native review of the new Arabic copy** | The rewritten headlines and footer lines were not written by a native speaker. | `messages/ar.ts` |
 
+## Payment tickets (new)
+
+- In **/admin/payments → Where families pay**, enter the CliQ alias and name, the IBAN, wallet numbers and the cash note. Until then, tickets show "Payment details are being set up" with a contact link.
+- **Vercel env:** `PAYMENTS_PROVIDER` must be `manual` or unset, and `SHOW_TEST_DATA` must be unset or `false`. If staging still has `PAYMENTS_PROVIDER=sandbox`, it shows the old test card checkout.
+- Decide who checks the bank and CliQ app and confirms tickets, and how often (the checkout promises "within one working day").
+
 ## Strongly recommended
 
 - **Contact details in the footer:** phone, WhatsApp (click-to-chat is what families in Jordan expect), email, street address and opening hours. The map link has no street address, so none was invented.

@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { publicRows } from "@/lib/visibility";
 
 export type PublicTrainer = {
   trainer_id: string; slug: string; display_name_en: string; display_name_ar: string; headline_en: string | null; headline_ar: string | null;
@@ -20,11 +21,11 @@ export type LibraryItem = {
 
 export async function listTrainers() {
   const s = await createClient();
-  return ((await s.rpc("public_trainers")).data ?? []) as PublicTrainer[];
+  return publicRows((await s.rpc("public_trainers")).data as PublicTrainer[] | null);
 }
 export async function getTrainer(slug: string) {
   const s = await createClient();
-  return (((await s.rpc("public_trainers", { p_slug: slug })).data ?? []) as PublicTrainer[])[0] ?? null;
+  return publicRows((await s.rpc("public_trainers", { p_slug: slug })).data as PublicTrainer[] | null)[0] ?? null;
 }
 export async function trainerCourseIds(trainerId: string) {
   const s = await createClient();
@@ -36,7 +37,7 @@ export async function courseTrainerProfiles(courseId: string) {
 }
 export async function publicReviews(courseId: string | null, limit = 12) {
   const s = await createClient();
-  return ((await s.rpc("public_reviews", { p_course: courseId, p_limit: limit })).data ?? []) as PublicReview[];
+  return publicRows((await s.rpc("public_reviews", { p_course: courseId, p_limit: limit })).data as PublicReview[] | null);
 }
 /** Learners and approved-review rating per published course, keyed by course id. */
 export async function courseStats() {
@@ -46,5 +47,5 @@ export async function courseStats() {
 }
 export async function libraryItems(f: { category?: string; grade?: number; kind?: string } = {}) {
   const s = await createClient();
-  return ((await s.rpc("library_items", { p_category: f.category ?? null, p_grade: f.grade ?? null, p_kind: f.kind ?? null })).data ?? []) as LibraryItem[];
+  return publicRows((await s.rpc("library_items", { p_category: f.category ?? null, p_grade: f.grade ?? null, p_kind: f.kind ?? null })).data as LibraryItem[] | null);
 }
