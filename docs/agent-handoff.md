@@ -92,3 +92,24 @@ Check out `claude/mvp` at the commit above. Review:
 - the render worker's handling of untrusted text: it is HTML-escaped before Chromium renders it
 
 Record findings with file paths below, and make any fixes on a `codex/studio-review` branch.
+
+---
+
+## 2026-11-28: Claude Code, platform (merged to `main`, not this branch)
+
+**Goal:** production cleanup of the public site, one account page, and payment tickets instead of card checkout (Jordan: no Stripe).
+
+**Where:** PR #1 (`feature/ui-refresh-2026-11`, merge `ea02fa2`) and PR #2 (`feature/production-cleanup-tickets`, merge `9e2d378`), both merged into `main` with owner approval and deployed to app.waditech.co. Nothing from this work is on `claude/mvp`.
+
+**What changed (PR #2)**
+- All `is_test_data` rows are hidden from public pages, menus and sitemap (`lib/visibility.ts`, env `SHOW_TEST_DATA`, default false; the local stack and CI set true). The dev banner and the demo labels are removed from public UI; admin still shows "Test data, not public".
+- `/login` is the single account page with "I have an account" / "I'm new here" tabs; `/register` redirects to `/login?mode=join`.
+- Payment tickets: migration `supabase/migrations/20261128001200_payment_tickets.sql` (**applied to staging with owner approval**). Families submit method and reference (`submit_payment_ticket`); admins confirm or reject in `/admin/payments` (`admin_confirm_payment_ticket`, `admin_reject_payment_ticket`); payment details live in `payment_settings`. `PAYMENTS_PROVIDER` defaults to `manual`.
+
+**Verification:** CI on PR #2 green (typecheck, lint, 34 unit, DB/RLS including 3 new ticket tests, build, full Playwright including the ticket flow and account tabs). Live check after deploy: no demo text on /en, /ar, programs, trainers, news; `/en/register` 307 to `/en/login?mode=join`; hidden demo program page 404.
+
+**Heads-up for this branch**
+- `main` already has migrations `20261107001100_public_schools.sql` (0011) and `20261128001200_payment_tickets.sql` (0012). The proposed `docs/studio/0011_studio.proposed.sql` must be renumbered after 0012 before it is applied.
+- Rebase or merge `main` into `claude/mvp` before opening its PR; expect touch points in `messages/en.ts`, `messages/ar.ts`, `lib/env.ts` and `components/layout/site-header.tsx`.
+
+**Open for the owner:** enter CliQ alias, IBAN, wallet and cash details in `/admin/payments`; confirm Vercel env has `PAYMENTS_PROVIDER` unset or `manual` and no `SHOW_TEST_DATA`; publish real programs and trainers (public pages are empty until then).
