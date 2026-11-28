@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, pick, formatDate, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
-import { Badge, Card, Container, DemoBadge } from "@/components/ui/primitives";
+import { Badge, Card, Container } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { ActionForm, SubmitButton, FieldError } from "@/components/ui/action-form";
 import { Input, Label, Textarea } from "@/components/ui/form";
@@ -23,7 +23,7 @@ export default async function CompetitionPage({ params }: PageProps<"/[locale]/c
     <Container className="max-w-4xl py-10">
       <Link href={`/${locale}/competitions`} className="text-sm font-semibold text-royal-600">← {d.competitions.title}</Link>
       {c.cover_url && <div className="relative mt-4 aspect-[16/7] overflow-hidden rounded-3xl"><Image src={c.cover_url} alt="" fill priority sizes="900px" className="object-cover" /></div>}
-      <div className="mt-6 flex gap-2"><Badge tone={c.status === "open" ? "success" : "neutral"}>{d.competitions.compStatus[c.status as keyof typeof d.competitions.compStatus]}</Badge><DemoBadge show={c.is_test_data} label={d.common.demoBadge} /></div>
+      <div className="mt-6 flex gap-2"><Badge tone={c.status === "open" ? "success" : "neutral"}>{d.competitions.compStatus[c.status as keyof typeof d.competitions.compStatus]}</Badge></div>
       <h1 className="mt-2 text-3xl font-extrabold text-navy-900">{pick(c, "title", locale)}</h1>
       <p className="mt-3 text-muted">{pick(c, "description", locale)}</p>
       <dl className="mt-6 grid gap-3 sm:grid-cols-3">

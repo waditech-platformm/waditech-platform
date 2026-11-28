@@ -11,7 +11,7 @@ import { VideoLesson } from "@/features/learning/ui/video-lesson";
 import { AssistantPanel } from "@/features/learning/ui/assistant";
 import { completeLessonAction, saveNoteAction, deleteNoteAction } from "@/features/learning/actions";
 import { Markdown } from "@/components/markdown";
-import { Alert, Badge, Card, Container, DemoBadge } from "@/components/ui/primitives";
+import { Alert, Badge, Card, Container } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { ActionForm, SubmitButton, FieldError } from "@/components/ui/action-form";
 import { Textarea } from "@/components/ui/form";
@@ -52,7 +52,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/learn/
     <Container className="py-8">
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted">
         <Link href={`/${locale}/dashboard`} className="hover:text-navy-900">{d.dashboard.myCourses}</Link><span>/</span>
-        <span className="font-semibold text-navy-900">{pick(ctx.course, "title", locale)}</span><DemoBadge show={ctx.course.is_test_data} label={d.common.demoBadge} />
+        <span className="font-semibold text-navy-900">{pick(ctx.course, "title", locale)}</span>
       </div>
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <aside className="order-2 space-y-4 lg:order-1">

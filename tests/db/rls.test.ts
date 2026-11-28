@@ -380,3 +380,55 @@ describe("resource library", () => {
     await as(U.admin, async (q) => { await q("insert into resources(title_en, title_ar, kind, url) values ('Admin file','ملف','link','https://example.org')"); });
   });
 });
+
+describe("payment tickets (0012)", () => {
+  const actAs = (q: Q, who: string) => q(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: who, role: "authenticated" })]);
+  async function pendingOrder(q: Q) {
+    const course = (await q("select id from courses where slug='python-for-young-coders'")).rows[0];
+    await q("select enroll_in_course($1)", [course.id]);
+    const e = (await q("select id from enrollments where course_id=$1 and student_id=$2", [course.id, U.omar])).rows[0];
+    return (await q("select * from create_order_for_enrollment($1)", [e.id])).rows[0];
+  }
+
+  it("the family submits, cannot confirm; staff confirm and the enrollment activates", () =>
+    as(U.omar, async (q) => {
+      const order = await pendingOrder(q);
+      expect(await refused(q, "select submit_payment_ticket($1, 'cliq', '', null)", [order.id])).toMatch(/reference/);
+      await q("select submit_payment_ticket($1, 'cliq', 'CLIQ-778812', 'paid from my phone')", [order.id]);
+      const sent = (await q("select status, provider, payment_method, payer_reference, submitted_at from orders where id=$1", [order.id])).rows[0];
+      expect(sent).toMatchObject({ status: "pending", provider: "manual", payment_method: "cliq", payer_reference: "CLIQ-778812" });
+      expect(sent.submitted_at).not.toBeNull();
+      expect(await refused(q, "select admin_confirm_payment_ticket($1, null)", [order.id])).toMatch(/not allowed/);
+
+      await actAs(q, U.admin);
+      await q("select admin_confirm_payment_ticket($1, 'seen in the bank app')", [order.id]);
+      expect((await q("select status from orders where id=$1", [order.id])).rows[0].status).toBe("paid");
+      expect(["active", "pending_approval"]).toContain((await q("select status from enrollments where id=$1", [order.enrollment_id])).rows[0].status);
+      expect(await count(q, "select count(*) n from payment_transactions where order_id=$1 and provider='manual' and status='succeeded'", [order.id])).toBe(1);
+      await q("select admin_confirm_payment_ticket($1, null)", [order.id]); // idempotent
+      expect(await count(q, "select count(*) n from payment_transactions where order_id=$1", [order.id])).toBe(1);
+    }));
+
+  it("nobody else can submit a family's ticket; a rejection needs a reason and lets them resend", () =>
+    as(U.omar, async (q) => {
+      const order = await pendingOrder(q);
+      await q("select submit_payment_ticket($1, 'bank_transfer', 'TRX-55102', null)", [order.id]);
+      await actAs(q, U.sara);
+      expect(await refused(q, "select submit_payment_ticket($1, 'cash', '', null)", [order.id])).toMatch(/not found/);
+      await actAs(q, U.admin);
+      expect(await refused(q, "select admin_reject_payment_ticket($1, '  ')", [order.id])).toMatch(/reason/);
+      await q("select admin_reject_payment_ticket($1, 'No transfer with this reference yet')", [order.id]);
+      const back = (await q("select status, submitted_at, review_note from orders where id=$1", [order.id])).rows[0];
+      expect(back).toMatchObject({ status: "pending", submitted_at: null, review_note: "No transfer with this reference yet" });
+      await actAs(q, U.omar);
+      expect(await count(q, "select count(*) n from notifications where kind='payment_rejected' and user_id=$1", [U.omar])).toBe(1);
+      await q("select submit_payment_ticket($1, 'cash', '', null)", [order.id]); // cash needs no reference
+    }));
+
+  it("only admins can change where families pay", () =>
+    as(U.omar, async (q) => {
+      expect(await count(q, "select count(*) n from payment_settings")).toBe(1); // families can read the details
+      await q("update payment_settings set cliq_alias = 'HACKED' where id");
+      expect((await q("select cliq_alias from payment_settings")).rows[0].cliq_alias).not.toBe("HACKED");
+    }));
+});

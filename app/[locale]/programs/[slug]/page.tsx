@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, Clock, Users, Signal, MonitorSmartphone, PlayCircle, FileText, HelpCircle, ClipboardList, FlaskConical, Lock, Star, ShieldCheck, GraduationCap } from "lucide-react";
 import { isLocale, pick, pickArr, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
-import { Badge, Card, Container, DemoBadge, SectionHeading } from "@/components/ui/primitives";
+import { Badge, Card, Container, SectionHeading } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { CourseCard, CourseStatsLine, priceLabel } from "@/components/cards";
@@ -117,7 +117,7 @@ export default async function ProgramDetail({ params }: PageProps<"/[locale]/pro
         <Container className="grid grid-cols-1 items-center gap-10 py-12 [&>*]:min-w-0 lg:grid-cols-[1.3fr_1fr] lg:py-16">
           <div>
             <nav aria-label="Breadcrumb" className="text-sm text-subtle"><Link href={p("/programs")} className="hover:text-royal-600">{d.nav.programs}</Link> / <span className="text-navy-900">{d.enums.category[c.category as keyof typeof d.enums.category]}</span></nav>
-            <div className="mt-4 flex flex-wrap gap-2"><Badge tone="cyan">{d.enums.level[c.level as keyof typeof d.enums.level]}</Badge><DemoBadge show={c.is_test_data} label={d.common.demoBadge} /></div>
+            <div className="mt-4 flex flex-wrap gap-2"><Badge tone="cyan">{d.enums.level[c.level as keyof typeof d.enums.level]}</Badge></div>
             <h1 className="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight text-navy-900 sm:text-5xl">{pick(c, "title", locale)}</h1>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{pick(c, "summary", locale)}</p>
             <CourseStatsLine s={st} d={d} locale={locale} className="mt-4 text-sm" />
@@ -203,7 +203,7 @@ export default async function ProgramDetail({ params }: PageProps<"/[locale]/pro
                       </span>
                       <span className="text-sm font-semibold text-navy-900">{rv.author_first_name}</span>
                       <span className="text-xs text-subtle">{rv.author_role === "parent" ? d.community.parent : d.community.student}</span>
-                      <DemoBadge show={rv.is_test_data} label={d.common.demoBadge} />
+                      
                     </div>
                     <p className="mt-2 leading-relaxed text-navy-900" lang={rv.locale}>{rv.body}</p>
                   </li>
@@ -246,7 +246,6 @@ export default async function ProgramDetail({ params }: PageProps<"/[locale]/pro
           <Card className="p-6">
             <p className="text-sm text-muted">{d.programs.price}</p>
             <p className="mt-1 text-3xl font-extrabold text-navy-900">{priceLabel(c, locale, d)}</p>
-            {c.is_test_data && <p className="mt-1 text-xs text-warning">{d.common.demoBadge}</p>}
             {seatsLeft !== null && <p className="mt-3 text-sm text-muted"><span className="font-bold text-navy-900">{seatsLeft}</span> {d.common.seatsLeft} · {d.programs.capacity} {c.capacity}</p>}
             <div className="mt-5">{cta}</div>
             {profiles.length > 0 ? (
