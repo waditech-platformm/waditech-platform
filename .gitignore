@@ -47,3 +47,6 @@ playwright-report/
 .env*.local
 public/uploads/
 !.env.example
+
+# WadiTech Studio private data (db.json, renders, signing secret)
+.studio-data/

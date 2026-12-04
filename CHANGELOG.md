@@ -20,6 +20,16 @@
   - `PAYMENTS_PROVIDER` defaults to `manual`; `sandbox` and `hyperpay` remain available.
 - **Tests:** three new DB tests for tickets (rules, idempotent confirm, reject and resend, settings permissions). The e2e paid-course test is now the real ticket flow, and a new e2e test covers the tabbed account page.
 
+## Unreleased: AI Operations Studio v1 (branch `claude/mvp`, started 2026-11-10)
+
+- **New internal workspace** at `/{ar,en}/studio` (see `docs/studio/README.md`). It is separate from the student and parent portals, and students and parents never get access.
+- **From one request to a review-ready campaign:** an Arabic or English request becomes a brief, tasks, a calendar and bilingual drafts per channel (Instagram, Facebook, LinkedIn). Organic and paid tracks are separate, with UTM links and a proposed ad budget. Facts from the flyer that are time-sensitive or unverified are shown as open questions and never used in copy.
+- **Exports:** PNG designs (1080×1350 and 1080×1920, Arabic and English), 5-slide carousels, and an MP4 reel (1080×1920, 15 s) with Arabic subtitles burned in plus AR/EN SRT files. A background worker renders them with Chromium and ffmpeg, using only consented media.
+- **Approvals:** an approval binds an exact version (sha256), its channels, account, date and budget. Any edit sends the item back to review, and nobody can approve their own edit. Editing, approving, publishing and spend are separate roles (owner, admin, editor, reviewer, viewer). The server enforces all of it.
+- **Manual publishing pack:** a ZIP containing only approved versions, with Arabic and English instructions, captions, UTM links and a manifest with hashes.
+- **Brand & assets:** brand kit, program facts with sources, asset library with rights and consent controls, connector status, spend caps and an audit log.
+- **Verified:** typecheck, lint (0 errors), unit 44/44, build OK, Studio Playwright 9/9 on the production build.
+
 ## 0.5.0-dev: Header mega-menus, public partner schools (2026-11-07)
 
 - **Photo hero:**

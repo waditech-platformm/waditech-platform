@@ -4,6 +4,7 @@ import { requireViewer } from "@/lib/auth/session";
 import { isAdminRole } from "@/lib/auth/roles";
 import { Container } from "@/components/ui/primitives";
 import { PortalNav } from "@/components/layout/portal-nav";
+import { sd } from "@/features/studio/i18n";
 
 export default async function AdminLayout({ children, params }: LayoutProps<"/[locale]/admin">) {
   const { locale: l } = await params;
@@ -19,6 +20,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
     { href: a("/labs"), label: d.admin.labs }, { href: a("/library"), label: d.admin.library }, { href: a("/trainers"), label: d.admin.trainerProfiles }, { href: a("/reviews"), label: d.admin.reviews }, { href: a("/media"), label: d.admin.media }, { href: a("/payments"), label: d.admin.payments },
     { href: a("/families"), label: d.admin.families }, { href: a("/projects"), label: d.admin.projects }, { href: a("/schools"), label: d.admin.schools },
     { href: a("/messages"), label: d.admin.messages }, { href: a("/notifications"), label: d.admin.notifications }, { href: a("/audit"), label: d.admin.audit },
+    { href: `/${locale}/studio`, label: sd(locale).title },
   ] : [{ href: `/${locale}/trainer`, label: d.trainer.title }];
   return (
     <div>
