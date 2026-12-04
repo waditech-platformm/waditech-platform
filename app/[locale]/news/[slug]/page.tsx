@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, pick, formatDate, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
-import { Container, DemoBadge } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
 import { Markdown } from "@/components/markdown";
 import { NewsCard } from "@/components/cards";
 import { getArticle, listNews } from "@/features/content/queries";
@@ -27,7 +27,7 @@ export default async function Article({ params }: PageProps<"/[locale]/news/[slu
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <Container className="max-w-3xl py-10">
         <Link href={`/${locale}/news`} className="text-sm font-semibold text-royal-600">← {d.news.title}</Link>
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-subtle">{a.published_at && <time dateTime={a.published_at}>{formatDate(a.published_at, locale, { dateStyle: "long" })}</time>}<DemoBadge show={a.is_test_data} label={d.common.demoBadge} /></div>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-subtle">{a.published_at && <time dateTime={a.published_at}>{formatDate(a.published_at, locale, { dateStyle: "long" })}</time>}</div>
         <h1 className="mt-2 text-3xl font-extrabold leading-tight text-navy-900 sm:text-4xl">{pick(a, "title", locale)}</h1>
         <p className="mt-3 text-lg text-muted">{pick(a, "excerpt", locale)}</p>
       </Container>

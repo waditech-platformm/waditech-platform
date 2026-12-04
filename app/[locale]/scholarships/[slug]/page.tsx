@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, pick, formatDate, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
-import { Badge, Card, Container, DemoBadge } from "@/components/ui/primitives";
+import { Badge, Card, Container } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { ActionForm, SubmitButton, FieldError } from "@/components/ui/action-form";
 import { Input, Label, Textarea } from "@/components/ui/form";
@@ -21,7 +21,7 @@ export default async function ScholarshipPage({ params }: PageProps<"/[locale]/s
   return (
     <Container className="max-w-3xl py-10">
       <Link href={`/${locale}/scholarships`} className="text-sm font-semibold text-royal-600">← {d.scholarships.title}</Link>
-      <div className="mt-4 flex gap-2"><DemoBadge show={s.is_test_data} label={d.common.demoBadge} /></div>
+      <div className="mt-4 flex gap-2"></div>
       <h1 className="mt-2 text-3xl font-extrabold text-navy-900">{pick(s, "title", locale)}</h1>
       <p className="mt-3 text-muted">{pick(s, "description", locale)}</p>
       <dl className="mt-6 grid gap-3 sm:grid-cols-2">

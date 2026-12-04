@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { publicRows } from "@/lib/visibility";
 
 export type PartnerSchool = { id: string; name: string; name_ar: string | null; slug: string; type: string; city: string | null; is_test_data: boolean };
 export type NavProgram = { slug: string; title_en: string; title_ar: string; category: string; is_test_data: boolean };
@@ -16,7 +17,7 @@ export const partnerSchools = cache(async (): Promise<PartnerSchool[]> => {
     const s = await createClient();
     const { data, error } = await s.rpc("public_partner_schools");
     if (error) return [];
-    return (data ?? []) as PartnerSchool[];
+    return publicRows(data as PartnerSchool[] | null);
   } catch {
     return [];
   }
@@ -35,7 +36,7 @@ export const navTracks = cache(async (perTrack = 4): Promise<NavTrack[]> => {
       .limit(200);
     if (error || !data) return [];
     const by = new Map<string, NavProgram[]>();
-    for (const c of data as NavProgram[]) by.set(c.category, [...(by.get(c.category) ?? []), c]);
+    for (const c of publicRows(data as NavProgram[])) by.set(c.category, [...(by.get(c.category) ?? []), c]);
     return [...by.entries()]
       .sort((a, b) => b[1].length - a[1].length)
       .map(([key, list]) => ({ key, programs: list.slice(0, perTrack), total: list.length }));

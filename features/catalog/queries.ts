@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { publicRow, publicRows } from "@/lib/visibility";
 
 export type Course = {
   id: string; slug: string; program_id: string | null;
@@ -32,20 +33,20 @@ export async function listCourses(f: CourseFilters = {}) {
   }
   const { data, error } = await q;
   if (error) throw error;
-  return (data ?? []) as unknown as Course[];
+  return publicRows(data as unknown as Course[] | null);
 }
 
 export async function featuredCourses(limit = 6) {
   const supabase = await createClient();
   // featured first, then fill the grid with other published courses so layouts stay balanced
   const { data } = await supabase.from("courses").select(COURSE_COLS).eq("status", "published").order("featured", { ascending: false }).order("availability").limit(limit);
-  return (data ?? []) as unknown as Course[];
+  return publicRows(data as unknown as Course[] | null);
 }
 
 export async function getCourseBySlug(slug: string) {
   const supabase = await createClient();
   const { data } = await supabase.from("courses").select(COURSE_COLS).eq("slug", slug).maybeSingle();
-  return (data ?? null) as unknown as Course | null;
+  return publicRow(data as unknown as Course | null);
 }
 
 export type OutlineRow = { lesson_id: string; module_id: string; title_en: string; title_ar: string; type: string; duration_minutes: number | null; lesson_position: number; is_preview: boolean };

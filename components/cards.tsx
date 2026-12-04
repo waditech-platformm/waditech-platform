@@ -6,7 +6,7 @@ import { formatDate, formatDateTime, formatMoney, pick } from "@/lib/i18n/config
 import type { Dict } from "@/messages/en";
 import type { Course } from "@/features/catalog/queries";
 import type { Article, EventRow, Lab } from "@/features/content/queries";
-import { Badge, DemoBadge } from "@/components/ui/primitives";
+import { Badge } from "@/components/ui/primitives";
 
 export function priceLabel(c: Pick<Course, "price_amount" | "currency">, locale: Locale, d: Dict) {
   return Number(c.price_amount) > 0 ? formatMoney(Number(c.price_amount), c.currency, locale) : d.common.free;
@@ -44,7 +44,7 @@ export function CourseCard({ c, locale, d, stats }: { c: Course; locale: Locale;
         ) : <div className="bg-neural absolute inset-0" />}
         <div className="absolute inset-x-3 top-3 flex flex-wrap gap-1.5">
           <Badge tone="dark" className="bg-deep-900/80 backdrop-blur">{d.enums.category[c.category as keyof Dict["enums"]["category"]]}</Badge>
-          <DemoBadge show={c.is_test_data} label={d.common.demoBadge} />
+          
         </div>
       </div>
       <div className="flex flex-1 flex-col p-5">
@@ -67,7 +67,8 @@ export function CourseCard({ c, locale, d, stats }: { c: Course; locale: Locale;
   );
 }
 
-export function NewsCard({ a, locale, d }: { a: Article; locale: Locale; d: Dict }) {
+// d is kept in the signature (callers pass it) though the card no longer shows a test-data label
+export function NewsCard({ a, locale }: { a: Article; locale: Locale; d: Dict }) {
   return (
     <Link href={`/${locale}/news/${a.slug}`} className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-paper ring-1 ring-line shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-lift)]">
       <div className="relative aspect-[16/9] bg-deep-900">
@@ -76,7 +77,7 @@ export function NewsCard({ a, locale, d }: { a: Article; locale: Locale; d: Dict
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
           {a.published_at && <time dateTime={a.published_at}>{formatDate(a.published_at, locale)}</time>}
-          <DemoBadge show={a.is_test_data} label={d.common.demoBadge} />
+          
         </div>
         <h3 className="mt-2 font-bold leading-snug text-navy-900 group-hover:text-royal-700">{pick(a, "title", locale)}</h3>
         <p className="mt-1.5 line-clamp-2 text-sm text-muted">{pick(a, "excerpt", locale)}</p>
@@ -94,7 +95,7 @@ export function EventCard({ e, locale, d }: { e: EventRow; locale: Locale; d: Di
         <span className="text-2xl font-extrabold leading-none">{formatDate(date, locale, { day: "numeric" })}</span>
       </div>
       <div className="min-w-0">
-        <div className="flex flex-wrap gap-1.5"><DemoBadge show={e.is_test_data} label={d.common.demoBadge} />{e.status === "cancelled" && <Badge tone="danger">{d.events.status.cancelled}</Badge>}</div>
+        <div className="flex flex-wrap gap-1.5">{e.status === "cancelled" && <Badge tone="danger">{d.events.status.cancelled}</Badge>}</div>
         <h3 className="mt-1 font-bold text-navy-900 group-hover:text-royal-700">{pick(e, "title", locale)}</h3>
         <p className="mt-1 flex items-center gap-1 text-xs text-subtle"><CalendarDays className="size-3.5" aria-hidden />{formatDateTime(e.starts_at, locale)}</p>
         {pick(e, "location", locale) && <p className="mt-0.5 flex items-center gap-1 text-xs text-subtle"><MapPin className="size-3.5" aria-hidden />{pick(e, "location", locale)}</p>}

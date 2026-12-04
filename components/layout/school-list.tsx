@@ -13,9 +13,9 @@ const fold = (s: string) => s.toLocaleLowerCase().normalize("NFKD").replace(/[ً
  * A search box appears once the list is long enough to need one.
  */
 export function SchoolList({
-  schools, locale, filterLabel, emptyLabel, demoLabel, columns = 2, searchAt = 9, className,
+  schools, locale, filterLabel, emptyLabel, columns = 2, searchAt = 9, className,
 }: {
-  schools: School[]; locale: string; filterLabel: string; emptyLabel: string; demoLabel: string; columns?: 2 | 3; searchAt?: number; className?: string;
+  schools: School[]; locale: string; filterLabel: string; emptyLabel: string; columns?: 2 | 3; searchAt?: number; className?: string;
 }) {
   const [q, setQ] = useState("");
   const id = useId();
@@ -45,7 +45,6 @@ export function SchoolList({
             <span className="min-w-0">
               <span className="block text-sm font-medium leading-snug text-navy-900">
                 {name(s)}
-                {s.is_test_data && <span className="ms-1.5 rounded bg-warning-bg px-1 py-px align-middle text-[10px] font-bold text-warning">{demoLabel}</span>}
               </span>
               {s.city && <span className="mt-0.5 flex items-center gap-1 text-xs text-subtle"><MapPin className="size-3" aria-hidden />{s.city}</span>}
             </span>

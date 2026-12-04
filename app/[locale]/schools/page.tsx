@@ -44,7 +44,7 @@ export default async function Schools({ params }: PageProps<"/[locale]/schools">
             </div>
           </div>
           {schools.length > 0 ? (
-            <SchoolList schools={schools} locale={locale} columns={3} searchAt={7} filterLabel={d.nav.filterSchools} emptyLabel={d.nav.noSchoolMatch} demoLabel={d.common.demoBadge} className="mt-4 max-w-5xl [&_ul]:max-h-none" />
+            <SchoolList schools={schools} locale={locale} columns={3} searchAt={7} filterLabel={d.nav.filterSchools} emptyLabel={d.nav.noSchoolMatch} className="mt-4 max-w-5xl [&_ul]:max-h-none" />
           ) : (
             <p className="mt-3 max-w-xl text-muted">{d.nav.partnerSchoolsEmpty}</p>
           )}

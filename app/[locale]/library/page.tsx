@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FileText, Link2, Lock, PlayCircle, ClipboardList, Code2, ArrowUpRight } from "lucide-react";
 import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
-import { Container, DemoBadge, EmptyState, PageHeader } from "@/components/ui/primitives";
+import { Container, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { Label, Select } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { libraryItems } from "@/features/community/queries";
@@ -54,7 +54,7 @@ export default async function Library({ params, searchParams }: PageProps<"/[loc
                 <li key={r.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
                   <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${r.unlocked ? "bg-royal-50 text-royal-700" : "bg-surface text-subtle"}`}><Icon className="size-5" aria-hidden /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 font-semibold text-navy-900">{pick(r, "title", locale)}<DemoBadge show={r.is_test_data} label={d.common.demoBadge} /></p>
+                    <p className="flex flex-wrap items-center gap-2 font-semibold text-navy-900">{pick(r, "title", locale)}</p>
                     {pick(r, "description", locale) && <p className="mt-1 text-sm text-muted">{pick(r, "description", locale)}</p>}
                     <p className="mt-1.5 text-xs text-subtle">{meta}{r.course_slug && <> · <Link className="text-royal-600 underline underline-offset-2" href={`/${locale}/programs/${r.course_slug}`}>{pick({ title_en: r.course_title_en ?? "", title_ar: r.course_title_ar ?? "" }, "title", locale)}</Link></>}</p>
                   </div>

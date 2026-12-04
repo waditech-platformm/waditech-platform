@@ -7,7 +7,10 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
   APP_ENV: z.enum(["development", "staging", "production"]).default("development"),
-  PAYMENTS_PROVIDER: z.enum(["sandbox", "hyperpay"]).default("sandbox"),
+  // "manual" = payment tickets (CliQ, bank transfer, cash, e-wallet) confirmed by staff in /admin/payments
+  PAYMENTS_PROVIDER: z.enum(["manual", "sandbox", "hyperpay"]).default("manual"),
+  // true only for local development and CI (seeded demo data); see lib/visibility.ts
+  SHOW_TEST_DATA: z.enum(["true", "false"]).default("false"),
   PAYMENTS_SANDBOX_SECRET: z.string().min(16).optional(),
   HYPERPAY_BASE_URL: z.string().url().default("https://eu-test.oppwa.com"),
   HYPERPAY_ACCESS_TOKEN: z.string().optional(),
@@ -58,6 +61,7 @@ export function env(): Env {
     SMTP_URL: v("SMTP_URL"),
     RESEND_API_KEY: v("RESEND_API_KEY"),
     CRON_SECRET: v("CRON_SECRET"),
+    SHOW_TEST_DATA: v("SHOW_TEST_DATA"),
   });
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");

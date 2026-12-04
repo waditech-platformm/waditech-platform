@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
-import { Container, DemoBadge, EmptyState, PageHeader } from "@/components/ui/primitives";
+import { Container, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { listTrainers } from "@/features/community/queries";
 import { TrainerAvatar } from "@/features/community/trainer-avatar";
 
@@ -33,7 +33,7 @@ export default async function Trainers({ params }: PageProps<"/[locale]/trainers
                   <Link href={`/${locale}/trainers/${t.slug}`} className="group flex h-full flex-col rounded-[24px] bg-paper p-7 ring-1 ring-line transition-shadow hover:shadow-[var(--shadow-lift)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-royal-100">
                     <span className="flex items-start justify-between gap-3">
                       <TrainerAvatar name={name} photo={t.photo_url} size={72} />
-                      <DemoBadge show={t.is_test_data} label={d.common.demoBadge} />
+                      
                     </span>
                     <span className="mt-5 text-xl font-bold text-navy-900">{name}</span>
                     {pick(t, "headline", locale) && <span className="mt-1 text-sm text-muted">{pick(t, "headline", locale)}</span>}
