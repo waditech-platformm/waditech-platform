@@ -22,6 +22,17 @@ export default async function Account({ params, searchParams }: PageProps<"/[loc
   const viewer = await getViewer();
   if (viewer && viewer.profile.account_status === "active") redirect(next || `/${locale}${homePath(viewer.roles)}`);
   const err = sp.error === "link" ? d.auth.invalidLink : sp.error === "suspended" ? d.auth.suspended : null;
+  if (/^\/(ar|en)\/admin(?:[/?#]|$)/.test(next)) {
+    const ar = locale === "ar";
+    return (
+      <AuthShell title={ar ? "دخول الإدارة" : "Administration sign-in"}
+        subtitle={ar ? "استخدم حسابك الإداري الحالي. إنشاء حساب طالب أو ولي أمر لا يمنح صلاحية الإدارة." : "Use your existing staff account. Student and parent registration does not grant admin access."}>
+        {err && <Alert tone="danger" className="mb-4">{err}</Alert>}
+        <LoginForm next={next} />
+        <a className="mt-6 block text-center text-sm font-semibold text-royal-600" href={`/${locale}/login`}>{ar ? "دخول الطلاب وأولياء الأمور" : "Student and parent sign-in"}</a>
+      </AuthShell>
+    );
+  }
   const mode = sp.mode === "join" ? "join" : "signin";
   return (
     <AuthShell title={d.auth.accountTitle} subtitle={d.auth.accountSubtitle}>
