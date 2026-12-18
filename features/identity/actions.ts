@@ -44,12 +44,21 @@ export async function loginAction(_: ActionResult | null, fd: FormData): Promise
     return { ok: false, error: d.auth.rateLimited };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error || !data.user) return { ok: false, error: d.auth.invalidCredentials };
-  const [{ data: profile }, { data: roles }] = await Promise.all([
+  if (error || !data.user) {
+    if (error?.status === 429) return { ok: false, error: d.auth.rateLimited };
+    if (error?.code === "invalid_credentials" || error?.code === "email_not_confirmed")
+      return { ok: false, error: d.auth.invalidCredentials };
+    return { ok: false, error: locale === "ar" ? "تعذّر التحقق من الحساب الآن. حاول بعد قليل قبل تغيير كلمة المرور." : "Sign-in is unavailable right now. Try again shortly before resetting your password." };
+  }
+  const [{ data: profile, error: profileError }, { data: roles, error: rolesError }] = await Promise.all([
     supabase.from("profiles").select("account_status, preferred_locale").eq("id", data.user.id).single(),
     supabase.from("user_roles").select("role").eq("user_id", data.user.id),
   ]);
-  if (profile?.account_status !== "active") {
+  if (profileError || rolesError || !profile || !roles?.length) {
+    await supabase.auth.signOut({ scope: "local" });
+    return { ok: false, error: locale === "ar" ? "تم التحقق من بيانات الدخول، لكن تعذّر تحميل الملف أو الصلاحيات. تواصل مع الأكاديمية." : "Credentials verified, but the profile or roles could not be loaded. Contact the academy." };
+  }
+  if (profile.account_status !== "active") {
     await supabase.auth.signOut();
     return { ok: false, error: d.auth.suspended };
   }
@@ -71,7 +80,9 @@ export async function forgotPasswordAction(_: ActionResult | null, fd: FormData)
   if (!parsed.success) return { ok: false, fieldErrors: zodErrors(parsed.error, locale) };
   if (!(await rateLimit(`forgot:${await clientKey()}`, 5, 600))) return { ok: false, error: d.auth.rateLimited };
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${env().NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/${locale}/reset-password` });
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${env().NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/${locale}/reset-password` });
+  if (error?.status === 429) return { ok:false, error:d.auth.rateLimited };
+  if (error && (!error.status || error.status >= 500)) return { ok:false, error:d.errors.generic };
   return { ok: true, data: { redirect: `/${locale}/check-email?kind=reset` } };
 }
 
@@ -85,7 +96,9 @@ export async function resetPasswordAction(_: ActionResult | null, fd: FormData):
   if (!u.user) return { ok: false, error: d.auth.invalidLink };
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { ok: false, error: /different/i.test(error.message) ? d.validation.password : d.errors.generic };
-  return { ok: true, message: d.auth.resetDone, data: { redirect: `/${locale}/dashboard?reset=1` } };
+  const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
+  const destination = roles?.length ? homePath(roles.map((r) => r.role as Role)) : "/login";
+  return { ok: true, message: d.auth.resetDone, data: { redirect: `/${locale}${destination}?reset=1` } };
 }
 
 export async function updateProfileAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
