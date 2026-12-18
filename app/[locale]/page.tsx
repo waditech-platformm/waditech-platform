@@ -22,10 +22,10 @@ const nfFor = (l: Locale) => new Intl.NumberFormat(l === "ar" ? "ar-JO" : "en-JO
 /** Eyebrow + headline + optional link, used by every section so the page keeps one rhythm. */
 function SectionHead({ eyebrow, title, href, link, dark }: { eyebrow: string; title: string; href?: string; link?: string; dark?: boolean }) {
   return (
-    <div className="wt-reveal mb-10 flex flex-col gap-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+    <div className="wt-reveal mb-7 flex flex-col gap-4 sm:mb-9 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-3xl">
         <p className={`text-sm font-semibold ${dark ? "text-cyan-300" : "text-royal-600"}`}>{eyebrow}</p>
-        <h2 className={`mt-3 text-3xl font-bold tracking-tight text-balance sm:text-[2.6rem] sm:leading-[1.12] ${dark ? "text-white" : "text-navy-900"}`}>{title}</h2>
+        <h2 className={`mt-3 text-3xl font-bold tracking-tight text-balance sm:text-[2.6rem] sm:leading-[1.12] rtl:leading-[1.45] ${dark ? "text-white" : "text-navy-900"}`}>{title}</h2>
       </div>
       {href && link && (
         <Link href={href} className={`group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline ${dark ? "text-cyan-300" : "text-royal-600"}`}>
@@ -42,8 +42,10 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   const d = getDict(locale);
   const h = d.home;
   const nf = nfFor(locale);
+  const ar = locale === "ar";
+  const paths = "/programs#academy-paths";
   const p = (s: string) => `/${locale}${s}`;
-  const [courses, labs, comps, photos, testimonials] = await Promise.all([listCourses(), listLabs(), listCompetitions(4), listMedia({ kind: "image", limit: 14 }), publicReviews(null, 3)]);
+  const [courses, labs, comps, photos, testimonials] = await Promise.all([listCourses(), listLabs(), listCompetitions(4), listMedia({ kind: "image", limit: 6 }), publicReviews(null, 3)]);
 
   // Real facts only, computed from published data.
   const cats = d.enums.category as Record<string, string>;
@@ -78,42 +80,55 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
     [clip("robot"), still("/media/hero/drone-build-1600.webp", hp.droneBuild), clip("sumo-arena"), clip("robotic-hand"), still("/media/hero/soldering-1600.webp", hp.soldering), clip("line-track"), clip("gesture-ai")],
     [clip("robot-arm"), still("/media/hero/code-screen-1600.webp", hp.codeScreen), clip("robot-dog"), clip("lcd-build"), still("/media/hero/drone-blue-1600.webp", hp.droneBlue), clip("breadboard"), still("/media/hero/workbench-1600.webp", hp.workbench)],
   ];
-  const photo = (i: number) => photos[i % Math.max(photos.length, 1)];
+  // These are WadiTech's own equipment photos and video posters, never sample courses.
+  const shortcuts = [
+    { href: "/programs", label: ar ? "ابحث عن دورة" : "Find a course", detail: ar ? "للطلاب وأولياء الأمور" : "Students & families", src: "/media/hero/workbench-1600.webp" },
+    { href: "/labs", label: ar ? "جرّب مختبرًا" : "Try a virtual lab", detail: ar ? "تجارب تفاعلية" : "Interactive experiments", src: "/media/hero/code-screen-1600.webp" },
+    { href: "/schools", label: ar ? "خطّط لبرنامج مدرسي" : "Plan a school program", detail: ar ? "للمدارس والمعلمين" : "Schools & teachers", src: "/media/hero/lab-room-1600.webp" },
+  ];
+  const trackPhotos: Record<string, string> = {
+    robotics: "/media/reel/robot.jpg", ai: "/media/reel/gesture-ai.jpg", electronics: "/media/reel/breadboard.jpg",
+    programming: "/media/hero/code-screen-1600.webp", embedded: "/media/reel/lcd-build.jpg",
+    drones: "/media/hero/drone-blue-1600.webp", "3d_printing": "/media/reel/robotic-hand.jpg",
+  };
   const schoolCards = [
-    { icon: School, t: h.school1Title, b: h.school1Body, img: photo(1) },
+    { icon: School, t: h.school1Title, b: h.school1Body, img: { url: "/media/reel/robot-arm.jpg", alt_en: "Robotic arm in the lab", alt_ar: "ذراع روبوتية في المختبر" } },
     { icon: FlaskConical, t: h.school2Title, b: h.school2Body, img: { url: "/media/brand/lab-classroom.webp", alt_en: "WadiTech lab workstations", alt_ar: "محطات العمل في مختبر وادي تك" } },
-    { icon: Users, t: h.school3Title, b: h.school3Body, img: photo(2) },
+    { icon: Users, t: h.school3Title, b: h.school3Body, img: { url: "/media/hero/soldering-1600.webp", alt_en: hp.soldering, alt_ar: hp.soldering } },
   ];
   const steps = [1, 2, 3, 4, 5, 6].map((n) => ({ t: h[`step${n}Title` as "step1Title"], b: h[`step${n}Body` as "step1Body"] }));
-  const compPhoto = comps.find((c) => c.cover_url)?.cover_url ?? photo(3)?.url;
-  const gallery = photos.slice(4, 10);
+  const compPhoto = comps.find((c) => c.cover_url)?.cover_url ?? "/media/reel/sumo-arena.jpg";
+  const gallery = photos.slice(0, 6);
   const arrow = <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />;
 
   return (
     <>
-      {/* 1. Hero */}
-      {/* Photo hero: our lab photos cross-fade behind the text. Always dark (dark-island) in both themes. */}
-      <section className="dark-island relative isolate flex min-h-[640px] items-center overflow-hidden bg-deep-950 lg:min-h-[min(84vh,820px)]">
+      {/* Keep the photos and their controls visible. The site header already contains the logo. */}
+      <section className="dark-island relative isolate flex min-h-[490px] items-center overflow-hidden bg-deep-950 lg:min-h-[min(69vh,675px)]">
         <HeroBackdrop slides={heroPhotos} labels={{ region: h.slidesLabel, pause: h.slidePause, play: h.slidePlay, go: h.slideGo }} />
-        {/* legibility: deep on the text side, light on the photo side; plus a floor for the caption strip */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-deep-950/95 via-deep-950/75 to-deep-950/25 rtl:bg-gradient-to-l" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-deep-950/90 to-transparent" />
-        <CircuitField onDark density={0.7} className="-z-10 opacity-70 [mask-image:linear-gradient(to_left,black,transparent_70%)] rtl:[mask-image:linear-gradient(to_right,black,transparent_70%)]" />
-        <Container className="pb-28 pt-14 sm:pt-16 lg:pb-32 lg:pt-20">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-deep-950/95 via-deep-950/75 to-deep-950/20 rtl:bg-gradient-to-l" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-36 bg-gradient-to-t from-deep-950/95 to-transparent" />
+        <Container className="relative pb-24 pt-12 sm:pb-28 sm:pt-16 lg:pt-20">
           <div className="max-w-2xl">
-            <div className="wt-rise mb-8"><BrandLogo size={960} alt={d.meta.fullName} priority className="h-auto w-60 sm:w-80" /></div>
-            <p className="wt-rise text-sm font-semibold text-royal-600">{h.heroEyebrow}</p>
-            <h1 className="wt-rise mt-4 text-4xl font-bold leading-[1.08] tracking-tight text-navy-900 sm:text-5xl lg:text-[3.6rem]" style={{ "--i": 1 } as React.CSSProperties}>{h.heroTitle}</h1>
-            <p className="wt-rise mt-4 text-xl font-semibold text-cyan-600 sm:text-2xl" style={{ "--i": 2 } as React.CSSProperties}>{h.heroSubtitle}</p>
-            <p className="wt-rise mt-5 max-w-xl text-lg leading-relaxed text-muted" style={{ "--i": 3 } as React.CSSProperties}>{h.heroBody}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={p("/programs")} size="lg">{h.ctaExplore}{arrow}</ButtonLink>
-              <ButtonLink href={p("/login?mode=join")} variant="secondary" size="lg">{d.nav.register}</ButtonLink>
+            <p className="flex items-center gap-3 text-sm font-semibold text-cyan-300">
+              <span className="h-0.5 w-8 bg-cyan-300" aria-hidden />{h.heroSubtitle}
+            </p>
+            <h1 className="wt-rise mt-5 text-balance text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl rtl:leading-[1.4]">
+              {ar ? "من أول سطر برمجي إلى روبوت تصنعه بنفسك." : h.heroTitle}
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+              {ar ? "في مختبر وادي تك بعمّان، يتعلّم الطلاب البرمجة والروبوتات والذكاء الاصطناعي من خلال مشاريع عملية بإشراف مدرّبين." : "In our Amman lab, students learn robotics, coding and AI through hands-on projects with a trainer by their side."}
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <ButtonLink href={p(paths)} size="lg" variant="accent">{h.ctaExplore}{arrow}</ButtonLink>
+              <ButtonLink href={p("/login?mode=join")} variant="onDark" size="lg">{d.nav.register}</ButtonLink>
             </div>
             {facts.length > 0 && (
-              <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-6">
+              <dl className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/90">
                 {facts.map((f) => (
-                  <div key={f.k} className="flex flex-col"><dt className="mt-1 text-sm text-muted">{f.k}</dt><dd className="order-first text-3xl font-bold tracking-tight text-navy-900 tabular-nums">{f.v}</dd></div>
+                  <div key={f.k} className="flex items-baseline gap-2">
+                    <dt>{f.k}</dt><dd dir="ltr" className="order-first text-lg font-bold text-white tabular-nums">{f.v}</dd>
+                  </div>
                 ))}
               </dl>
             )}
@@ -121,19 +136,35 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </Container>
       </section>
 
+      <nav className="border-b border-line bg-paper" aria-label={ar ? "ابدأ من هنا" : "Start here"}>
+        <Container className="grid gap-1 py-4 md:grid-cols-3 md:gap-4 md:py-6">
+          {shortcuts.map(({ href, label, detail, src }) => (
+            <Link key={href} href={p(href)} className="group flex min-w-0 items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-royal-600 lg:gap-4">
+              <Image src={src} alt="" width={88} height={72} className="h-14 w-16 shrink-0 rounded-xl object-cover md:size-14 lg:h-[72px] lg:w-[88px]" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium text-subtle">{detail}</span>
+                <span className="mt-1 block font-bold text-navy-900 group-hover:text-royal-600 lg:text-lg">{label}</span>
+              </span>
+              <span className="shrink-0 text-royal-600">{arrow}</span>
+            </Link>
+          ))}
+        </Container>
+      </nav>
+
       {/* 2. Find your direction */}
       {tracks.length > 0 && (
-        <section className="bg-surface/45 py-20 sm:py-28">
+        <section className="bg-surface/45 py-12 sm:py-20">
           <Container>
             <SectionHead eyebrow={h.directionEyebrow} title={h.directionTitle} href={p("/programs")} link={h.allPrograms} />
             <ul className="wt-stagger grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
               {tracks.slice(0, 8).map(([key, list], i) => {
-                const thumb = list.find((c) => c.thumbnail_url || c.cover_url);
+                const cover = list.find((c) => c.thumbnail_url || c.cover_url);
+                const thumb = cover?.thumbnail_url || cover?.cover_url || trackPhotos[key];
                 return (
                   <li key={key}>
                     <Link href={p(`/programs?category=${key}`)} className="group flex h-full overflow-hidden rounded-[24px] bg-paper ring-1 ring-line transition-shadow sm:flex-col duration-300 hover:shadow-[var(--shadow-lift)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-royal-100">
                       <span className="relative block w-28 shrink-0 overflow-hidden bg-deep-900 sm:aspect-[16/10] sm:w-auto">
-                        {thumb && <Image src={(thumb.thumbnail_url ?? thumb.cover_url)!} alt="" fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 112px" className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />}
+                        {thumb ? <Image src={thumb} alt="" fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 112px" className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" /> : <span className="absolute inset-0 grid place-items-center text-cyan-300" aria-hidden><FlaskConical className="size-10" /></span>}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
                         <span className="font-latin text-xs font-semibold text-subtle tabular-nums">{String(i + 1).padStart(2, "0")}</span>
@@ -163,7 +194,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       )}
 
       {/* 2b. Lab reel: short clips and photos from the lab, gliding in two rows */}
-      <section aria-label={h.reelTitle} className="dark-island relative isolate overflow-hidden bg-deep-950 py-20 sm:py-24">
+      <section aria-label={h.reelTitle} className="dark-island relative isolate overflow-hidden bg-deep-950 py-12 sm:py-16">
         <CircuitField onDark density={0.6} className="-z-10 opacity-60" />
         <Container>
           <SectionHead eyebrow={h.reelEyebrow} title={h.reelTitle} href={p("/gallery")} link={h.galleryAll} dark />
@@ -172,7 +203,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       </section>
 
       {/* 3. For schools */}
-      <section className="bg-paper/70 py-20 sm:py-28">
+      <section className="bg-paper/70 py-12 sm:py-20">
         <Container>
           <SectionHead eyebrow={h.schoolsEyebrow} title={h.schoolsHeadline} href={p("/schools")} link={h.schoolSolutions} />
           <div className="wt-stagger grid gap-5 md:grid-cols-3">
@@ -192,7 +223,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       </section>
 
       {/* 4. Learning journey */}
-      <section className="border-y border-line bg-surface/45 py-20 sm:py-28">
+      <section className="border-y border-line bg-surface/45 py-12 sm:py-20">
         <Container>
           <SectionHead eyebrow={h.journeyEyebrow} title={h.journeyHeadline} />
           <ol className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-6">
@@ -209,7 +240,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
       {/* 5. Interactive labs */}
       {labs.length > 0 && (
-        <section className="bg-paper/70 py-20 sm:py-28">
+        <section className="bg-paper/70 py-12 sm:py-20">
           <Container>
             <SectionHead eyebrow={h.labsEyebrow} title={h.labsHeadline} href={p("/labs")} link={h.exploreLabs} />
             <div className="wt-stagger grid gap-5 md:grid-cols-3">
@@ -230,7 +261,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       )}
 
       {/* 6. Competitions & innovation (split) */}
-      <section className="bg-surface/45 py-20 sm:py-28">
+      <section className="bg-surface/45 py-12 sm:py-20">
         <Container className="grid grid-cols-1 items-center gap-12 [&>*]:min-w-0 lg:grid-cols-2 lg:gap-20">
           <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-deep-900 ring-1 ring-line">
             {compPhoto && <Image src={compPhoto} alt="" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover object-top" />}
@@ -249,7 +280,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       </section>
 
       {/* 7. Credentials (split, reversed) */}
-      <section className="bg-paper/70 py-20 sm:py-28">
+      <section className="bg-paper/70 py-12 sm:py-20">
         <Container className="grid grid-cols-1 items-center gap-12 [&>*]:min-w-0 lg:grid-cols-2 lg:gap-20">
           <div className="lg:order-2">
             <div className="mx-auto max-w-md rounded-[28px] bg-surface p-8 text-navy-900 ring-1 ring-line sm:p-10">
@@ -279,7 +310,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
       {/* 7b: Testimonials: only approved, featured reviews from verified learners/parents */}
       {testimonials.length > 0 && (
-        <section className="bg-surface/45 py-20 sm:py-28">
+        <section className="bg-surface/45 py-12 sm:py-20">
           <Container>
             <SectionHead eyebrow={d.community.testimonialsEyebrow} title={d.community.testimonialsTitle} />
             <ul className="wt-stagger grid gap-5 md:grid-cols-3">
@@ -291,7 +322,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                     <figcaption className="mt-6 border-t border-line pt-4 text-sm">
                       <span className="font-semibold text-navy-900">{t.author_first_name}</span> <span className="text-subtle">· {t.author_role === "parent" ? d.community.parent : d.community.student}</span>
                       <Link href={p(`/programs/${t.course_slug}`)} className="mt-1 block text-royal-600 hover:underline">{pick({ title_en: t.course_title_en, title_ar: t.course_title_ar }, "title", locale)}</Link>
-                      
+
                     </figcaption>
                   </figure>
                 </li>
@@ -303,7 +334,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
       {/* 8. Gallery */}
       {gallery.length > 0 && (
-        <section className="bg-surface/45 py-20 sm:py-28">
+        <section className="bg-surface/45 py-12 sm:py-20">
           <Container>
             <SectionHead eyebrow={h.galleryEyebrow} title={h.galleryHeadline} href={p("/gallery")} link={h.galleryAll} />
             <ul className="wt-stagger grid grid-cols-2 gap-4 md:grid-cols-3">
@@ -323,7 +354,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       )}
 
       {/* 9. Final call to action */}
-      <section className="bg-paper/70 py-20 sm:py-28">
+      <section className="bg-paper/70 py-12 sm:py-20">
         <Container>
           <div className="relative isolate overflow-hidden rounded-[32px] bg-deep-950 px-8 py-16 ring-1 ring-white/10 text-center text-white sm:px-14 sm:py-20">
             <CircuitField onDark density={0.9} className="-z-10 [mask-image:radial-gradient(75%_90%_at_50%_50%,transparent_25%,black_80%)]" />

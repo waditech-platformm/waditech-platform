@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
 /** Accessible disclosure menu for secondary navigation: button with aria-expanded, Escape and outside-click close. */
-export function MoreMenu({ label, links }: { label: string; links: { href: string; label: string }[] }) {
+export function MoreMenu({ label, sections }: { label: string; sections: {title: string; links: { href: string; label: string }[] }[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -23,12 +23,17 @@ export function MoreMenu({ label, links }: { label: string; links: { href: strin
         className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-[15px] font-medium text-navy-900/80 transition-colors hover:bg-surface hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal-500">
         {label}<ChevronDown aria-hidden className={`size-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
-      <div id={id} hidden={!open} className="absolute end-0 top-full z-50 mt-2 w-60 rounded-2xl bg-paper p-2 shadow-[var(--shadow-lift)] ring-1 ring-line">
-        <ul>
+      <div id={id} hidden={!open} className="absolute end-0 top-full z-50 mt-2 max-h-[70dvh] w-[26rem] overflow-y-auto rounded-2xl bg-paper p-4 shadow-[var(--shadow-lift)] ring-1 ring-line">
+        <div className="grid grid-cols-2 gap-4">
+          {sections.map(({ title, links }) => <div key={title}>
+            <p className="mb-1 px-3 text-xs font-bold text-muted">{title}</p>
+            <ul>
           {links.map((l) => (
-            <li key={l.href}><Link href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-medium text-navy-900 hover:bg-royal-50 focus-visible:bg-royal-50 focus-visible:outline-none">{l.label}</Link></li>
+            <li key={l.href}><Link href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-navy-900 hover:bg-royal-50 focus-visible:bg-royal-50 focus-visible:outline-none">{l.label}</Link></li>
           ))}
-        </ul>
+            </ul>
+          </div>)}
+        </div>
       </div>
     </div>
   );

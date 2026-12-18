@@ -79,7 +79,7 @@ export function NavFlyout({
             setOpenOn(open && !hoverOpen ? null : pathname);
             lastPointer.current = null;
           }}
-          className="grid h-9 w-7 place-items-center rounded-e-lg text-navy-900/70 hover:text-navy-900"
+          className="grid h-10 w-8 place-items-center rounded-e-lg text-navy-900/70 hover:text-navy-900"
         >
           <ChevronDown aria-hidden className={cn("size-4 transition-transform duration-200", open && "rotate-180")} />
         </button>
@@ -89,13 +89,14 @@ export function NavFlyout({
       <div
         id={id}
         inert={!open}
+        onClick={(event) => { if (event.target instanceof Element && event.target.closest("a")) { clear(); setOpenOn(null); } }}
         className={cn(
           "absolute top-full z-50 pt-3 transition duration-150 ease-out",
           align === "center" ? "start-1/2 -translate-x-1/2 rtl:translate-x-1/2" : "-start-4",
           open ? "visible opacity-100" : "invisible -translate-y-1 opacity-0",
         )}
       >
-        <div className={cn(width, "overflow-hidden rounded-2xl bg-paper shadow-[var(--shadow-lift)] ring-1 ring-line")}>
+        <div className={cn(width, "max-h-[min(70dvh,36rem)] overflow-y-auto overscroll-contain rounded-2xl bg-paper shadow-[var(--shadow-lift)] ring-1 ring-line")}>
           {children}
         </div>
       </div>

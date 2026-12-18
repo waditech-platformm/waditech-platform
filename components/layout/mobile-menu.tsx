@@ -1,46 +1,83 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { useI18n } from "@/components/i18n-provider";
 
-export function MobileMenu({ links, footer }: { links: { href: string; label: string }[]; footer?: React.ReactNode }) {
+type Destination = { href: string; label: string };
+type MenuProps = {
+  primary: Destination[];
+  sections: { title: string; links: Destination[] }[];
+  account: React.ReactNode;
+  settings: React.ReactNode;
+};
+
+export function MobileMenu({ primary, sections, account, settings }: MenuProps) {
   const { dict } = useI18n();
   const pathname = usePathname();
-  // The menu is "open" only for the path it was opened on, so navigating closes it without an effect.
-  const [openedOn, setOpenedOn] = useState<string | null>(null);
-  const open = openedOn === pathname;
-  const setOpen = (v: boolean | ((prev: boolean) => boolean)) =>
-    setOpenedOn((typeof v === "function" ? v(open) : v) ? pathname : null);
+  const panel = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenedOn(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+    const dialog = panel.current;
+    if (!dialog) return;
+    const desktop = window.matchMedia("(min-width: 80rem)");
+    const close = () => { if (dialog.open) dialog.close(); };
+    desktop.addEventListener("change", close);
+    return () => {
+      desktop.removeEventListener("change", close);
+      close();
+    };
+  }, [pathname]);
+
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-controls="mobile-nav"
-        aria-label={open ? dict.common.close : dict.common.menu}
-        className="grid size-10 place-items-center rounded-xl text-navy-900 ring-1 ring-line hover:bg-surface"
+        type="button" aria-haspopup="dialog" aria-controls="mobile-nav"
+        aria-label={dict.common.menu} onClick={() => panel.current?.showModal()}
+        className="grid size-11 place-items-center rounded-xl text-navy-900 ring-1 ring-line hover:bg-surface"
       >
-        {open ? <X className="size-5" /> : <Menu className="size-5" />}
+        <Menu className="size-5" aria-hidden />
       </button>
-      {open && (
-        <div id="mobile-nav" className="fixed inset-x-0 top-20 bottom-0 z-50 overflow-y-auto bg-paper px-4 pb-10 pt-4">
-          <nav className="flex flex-col">
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} className="border-b border-line py-3.5 text-base font-semibold text-navy-900">{l.label}</Link>
+      <dialog
+        ref={panel} id="mobile-nav" aria-label={dict.nav.mainNav}
+        className="fixed inset-0 m-0 ms-auto h-dvh max-h-dvh w-full max-w-md overflow-y-auto overscroll-contain bg-paper p-0 text-navy-900 backdrop:bg-black/40"
+        onClick={(event) => {
+          if (event.target instanceof Element && event.target.closest("a")) panel.current?.close();
+          if (event.target === panel.current) panel.current?.close();
+        }}
+      >
+        <div className="min-h-full px-5 pb-10">
+          <div className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-2 border-b border-line bg-paper">
+            <span className="font-bold">{dict.common.menu}</span>
+            {settings}
+            <button type="button" aria-label={dict.common.close} onClick={() => panel.current?.close()}
+              className="grid size-11 place-items-center rounded-xl bg-surface">
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <div className="my-4 flex flex-wrap items-center gap-3">{account}</div>
+          <nav aria-label={dict.nav.mainNav}>
+            {primary.map(({ href, label }) => (
+              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
+                className="flex min-h-12 items-center justify-between gap-2 border-b border-line py-3 text-base font-semibold aria-[current=page]:text-royal-600">
+                {label}<ArrowRight className="size-4 text-subtle rtl:-scale-x-100" aria-hidden />
+              </Link>
+            ))}
+            {sections.map(({ title, links }) => (
+              <section key={title} className="mt-6">
+                <h2 className="mb-2 text-sm font-bold text-muted">{title}</h2>
+                <div className="grid grid-cols-2 gap-x-3">
+                  {links.map(({ href, label }) => (
+                    <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
+                      className="flex min-h-11 items-center py-2 text-sm font-medium aria-[current=page]:text-royal-600">{label}</Link>
+                  ))}
+                </div>
+              </section>
             ))}
           </nav>
-          <div className="mt-6 flex flex-col gap-3">{footer}</div>
         </div>
-      )}
+      </dialog>
     </div>
   );
 }
