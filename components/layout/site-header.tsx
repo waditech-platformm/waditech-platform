@@ -19,7 +19,7 @@ export function Logo({ locale, dict, compact }: { locale: Locale; dict: Dict; co
   return (
     <Link href={`/${locale}`} className="flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300" aria-label={dict.meta.fullName}>
       {/* Official logo, the full supplied image, unaltered. */}
-      <BrandLogo alt={dict.meta.fullName} priority className={`${compact ? "h-12" : "h-14"} w-auto`} />
+      <BrandLogo alt={dict.meta.fullName} priority className={`${compact ? "h-12" : "h-11 sm:h-14"} w-auto max-w-[24vw] object-contain`} />
     </Link>
   );
 }
@@ -32,13 +32,13 @@ function ProgramsPanel({ locale, dict, tracks }: { locale: Locale; dict: Dict; t
   return (
     <div>
       <div className="grid gap-x-6 gap-y-5 p-6 sm:grid-cols-2 lg:grid-cols-3">
-        {tracks.slice(0, 6).map((t) => (
+        {tracks.map((t) => (
           <div key={t.key} className="min-w-0">
             <Link href={p(`/programs?category=${t.key}`)} className="text-sm font-bold text-navy-900 hover:text-royal-600">{cats[t.key] ?? t.key}</Link>
             <ul className="mt-2 space-y-1">
               {t.programs.map((c) => (
                 <li key={c.slug}>
-                  <Link href={p(`/programs/${c.slug}`)} className="block truncate rounded-md py-0.5 text-sm text-muted hover:text-royal-600">{locale === "ar" ? c.title_ar : c.title_en}</Link>
+                  <Link href={p(`/programs/${c.slug}`)} className="block rounded-md py-1 [overflow-wrap:anywhere] text-sm text-muted hover:text-royal-600">{locale === "ar" ? c.title_ar : c.title_en}</Link>
                 </li>
               ))}
               {t.total > t.programs.length && (
@@ -100,13 +100,17 @@ export function SiteHeader({ locale, dict, viewer, unread, tracks = [], schools 
   const secondary = [
     { href: p("/events"), label: dict.nav.events },
     { href: p("/news"), label: dict.nav.news },
+    { href: p("/projects"), label: dict.nav.projects },
+    { href: p("/gallery"), label: dict.nav.gallery },
     { href: p("/scholarships"), label: dict.nav.scholarships },
     { href: p("/trainers"), label: dict.nav.trainers },
     { href: p("/library"), label: dict.nav.library },
-    { href: p("/projects"), label: dict.nav.projects },
-    { href: p("/gallery"), label: dict.nav.gallery },
     { href: p("/verify"), label: dict.nav.verify },
     { href: p("/contact"), label: dict.nav.contact },
+  ];
+  const sections = [
+    { title: locale === "ar" ? "من الأكاديمية" : "Academy life", links: secondary.slice(0, 4) },
+    { title: locale === "ar" ? "موارد وخدمات" : "Resources & support", links: secondary.slice(4) },
   ];
   const home = viewer ? p(homePath(viewer.roles)) : null;
   const authButtons = viewer ? (
@@ -125,9 +129,9 @@ export function SiteHeader({ locale, dict, viewer, unread, tracks = [], schools 
   );
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md supports-[backdrop-filter]:bg-paper/80">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-2 px-3 sm:h-20 sm:px-6 xl:px-8">
         <Logo locale={locale} dict={dict} />
-        <nav aria-label={dict.nav.mainNav} className="hidden items-center gap-1 lg:flex">
+        <nav aria-label={dict.nav.mainNav} className="hidden shrink-0 items-center gap-1 xl:flex">
           {primary.map((l) =>
             l.href === p("/programs") && tracks.length > 0 ? (
               <NavFlyout key={l.href} href={l.href} label={l.label} toggleLabel={dict.nav.showProgramsMenu}>
@@ -141,19 +145,30 @@ export function SiteHeader({ locale, dict, viewer, unread, tracks = [], schools 
               <Link key={l.href} href={l.href} className="rounded-lg px-3 py-2 text-[15px] font-medium text-navy-900/80 transition-colors hover:bg-surface hover:text-navy-900">{l.label}</Link>
             ),
           )}
-          <MoreMenu label={dict.nav.more} links={secondary} />
+          <MoreMenu label={dict.nav.more} sections={sections} />
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {viewer && (
             <Link href={p("/dashboard/notifications")} className="relative grid size-10 place-items-center rounded-xl text-navy-900 ring-1 ring-line hover:bg-surface" aria-label={`${dict.nav.notifications}${unread ? ` (${unread})` : ""}`}>
               <Bell className="size-5" aria-hidden />
               {unread > 0 && <span className="absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-cyan-500 px-1 text-[11px] font-bold text-navy-950">{unread > 9 ? "9+" : unread}</span>}
             </Link>
           )}
-          <ThemeToggle toDark={dict.common.themeDark} toLight={dict.common.themeLight} />
+          <div className="hidden sm:block"><ThemeToggle toDark={dict.common.themeDark} toLight={dict.common.themeLight} /></div>
           <LanguageSwitcher className="hidden sm:inline-flex" />
-          <div className="hidden items-center gap-2 lg:flex">{authButtons}</div>
-          <MobileMenu links={[...primary, ...secondary]} footer={<><LanguageSwitcher className="sm:hidden justify-center" />{authButtons}</>} />
+          <div className="hidden items-center gap-2 xl:flex">{authButtons}</div>
+          <Link href={home ?? p("/login")} className="inline-flex min-h-10 items-center rounded-xl bg-action px-3 text-sm font-semibold text-white hover:bg-action-hover xl:hidden">
+            {viewer ? dict.nav.myDashboard : dict.nav.login}
+          </Link>
+          <MobileMenu
+            primary={primary}
+            sections={sections}
+            account={authButtons}
+            settings={<div className="flex items-center gap-2 sm:hidden">
+              <LanguageSwitcher />
+              <ThemeToggle toDark={dict.common.themeDark} toLight={dict.common.themeLight} />
+            </div>}
+          />
         </div>
       </div>
     </header>
